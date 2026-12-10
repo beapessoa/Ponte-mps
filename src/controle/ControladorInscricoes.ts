@@ -1,4 +1,5 @@
 import { Inscricao } from '../entidades/Inscricao.js';
+import { ObservadorInscricao } from '../entidades/ObservadorInscricao.js';
 import { RepositorioInscricoes } from '../entidades/RepositorioInscricoes.js';
 import { RepositorioUsuarios } from '../entidades/RepositorioUsuarios.js';
 import { RepositorioVagas } from '../entidades/RepositorioVagas.js';
@@ -7,12 +8,19 @@ import { Voluntario } from '../entidades/Voluntario.js';
 import { EntidadeNaoEncontradaError } from '../entidades/erros/EntidadeNaoEncontradaError.js';
 import { InscricaoDuplicadaError, VagaLotadaError } from '../entidades/erros/ErroDeInscricao.js';
 
+/** Também é o sujeito do Observer: avisa os observadores quando uma inscrição é aprovada. */
 export class ControladorInscricoes {
+  private readonly observadores: ObservadorInscricao[] = [];
+
   constructor(
     private readonly repositorio: RepositorioInscricoes,
     private readonly repositorioVagas: RepositorioVagas,
     private readonly repositorioUsuarios: RepositorioUsuarios,
   ) {}
+
+  adicionarObservador(observador: ObservadorInscricao): void {
+    this.observadores.push(observador);
+  }
 
   inscrever(voluntarioId: number, vagaId: number): Inscricao {
     if (!(this.repositorioUsuarios.buscarPorId(voluntarioId) instanceof Voluntario)) {
@@ -33,11 +41,14 @@ export class ControladorInscricoes {
 
   aprovarInscricao(id: number): Inscricao {
     const inscricao = this.buscarInscricao(id);
+    const vaga = this.buscarVaga(inscricao.vagaId);
     if (inscricao.status === 'pendente') {
-      this.exigirPosicaoLivre(this.buscarVaga(inscricao.vagaId));
+      this.exigirPosicaoLivre(vaga);
     }
     inscricao.aprovar();
-    return this.repositorio.atualizar(inscricao);
+    const aprovada = this.repositorio.atualizar(inscricao);
+    this.observadores.forEach((observador) => observador.inscricaoAprovada(aprovada, vaga));
+    return aprovada;
   }
 
   recusarInscricao(id: number): Inscricao {
