@@ -1,7 +1,7 @@
 # inscricoes Specification
 
 ## Purpose
-Inscrição do voluntário em uma ação e gestão das inscrições pela ONG (aprovação/recusa), incluindo os lembretes decorrentes da aprovação. Ainda não implementado; especificado para orientar o desenvolvimento das próximas sprints.
+Inscrição do voluntário em uma ação e gestão das inscrições pela ONG (aprovação/recusa), incluindo os lembretes decorrentes da aprovação. Inscrição, aprovação e recusa implementadas na Sprint 6; lembretes ainda não.
 
 ## Requirements
 
@@ -11,7 +11,7 @@ O sistema DEVE permitir que o voluntário se inscreva em uma ação disponível 
 **Regra de negócio:** toda inscrição depende de aprovação da ONG responsável; o voluntário só é confirmado na ação após essa aprovação (RN05).
 **Prioridade:** Essencial
 **Casos de uso:** UC05
-**Status:** Não implementado
+**Status:** Implementado na Sprint 6 — `ControladorInscricoes.inscrever()`
 
 #### Scenario: Inscrição fica pendente até a aprovação
 - **GIVEN** uma vaga publicada com posições disponíveis
@@ -24,7 +24,7 @@ O sistema DEVE permitir que a ONG visualize a lista de inscritos em suas vagas e
 **Regra de negócio:** uma vaga que atinge o número máximo de aprovados não aceita novas aprovações (RN06).
 **Prioridade:** Importante
 **Casos de uso:** UC06
-**Status:** Não implementado
+**Status:** Implementado na Sprint 6 — `ControladorInscricoes.listarInscricoes()` / `aprovarInscricao()` / `recusarInscricao()`
 
 #### Scenario: Aprovação além do limite é recusada
 - **GIVEN** uma vaga com 2 posições e 2 inscrições já aprovadas

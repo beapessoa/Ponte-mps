@@ -8,7 +8,7 @@ Permite que o voluntário se inscreva em uma vaga publicada de forma simples e r
 | **Prioridade** | Essencial |
 | **Requisitos** | RF05, NF-USA-02, NF-CON-01 |
 | **Interfaces** | — (pendente, UI ainda não definida) |
-| **Status** | Não implementado |
+| **Status** | Implementado na Sprint 6 pela CLI, sem a notificação à ONG (passo 4) e sem a sugestão de vagas similares (FA1) |
 
 **Entradas e pré-condições**
 - O voluntário está autenticado e visualiza os detalhes de uma vaga (UC04).
