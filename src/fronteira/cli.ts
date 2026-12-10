@@ -17,6 +17,8 @@ const MENU = `
 [9] Quantidade de entidades cadastradas
 [10] Entrar (login)         [11] Relatório de acessos
 [12] Desfazer última atualização de vaga
+[13] Inscrever voluntário   [15] Aprovar inscrição
+[14] Listar inscrições      [16] Recusar inscrição
 [0] Sair`;
 
 const terminal = createInterface({ input: stdin });
@@ -117,6 +119,24 @@ async function executar(opcao: string, fachada: FacadeSingletonController): Prom
     case '12':
       fachada.desfazerUltimaAtualizacaoDeVaga();
       console.log('Última atualização de vaga desfeita.');
+      return;
+    case '13': {
+      const inscricao = fachada.inscrever(await perguntarNumero('Id do voluntário'), await perguntarNumero('Id da vaga'));
+      console.log(`Inscrição ${inscricao.id} registrada, aguardando aprovação da ONG.`);
+      return;
+    }
+    case '14': {
+      const inscricoes = fachada.listarInscricoes(await perguntarNumero('Id da vaga'));
+      console.table(inscricoes.map(({ id, voluntarioId, status }) => ({ id, voluntarioId, status })));
+      return;
+    }
+    case '15':
+      fachada.aprovarInscricao(await perguntarNumero('Id da inscrição'));
+      console.log('Inscrição aprovada.');
+      return;
+    case '16':
+      fachada.recusarInscricao(await perguntarNumero('Id da inscrição'));
+      console.log('Inscrição recusada.');
       return;
     default:
       console.log('Opção inválida.');
