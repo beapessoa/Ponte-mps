@@ -46,9 +46,11 @@ export class FacadeSingletonController {
   ) {
     const repositorioUsuarios = fabrica.criarRepositorioUsuarios();
     const repositorioAcessos = fabrica.criarRepositorioAcessos();
-    this.controladorCadastro = new ControladorCadastro(repositorioUsuarios, repositorioAcessos);
+    const repositorioInscricoes = fabrica.criarRepositorioInscricoes();
+    this.controladorCadastro = new ControladorCadastro(repositorioUsuarios, repositorioAcessos, repositorioInscricoes);
     this.controladorListagem = new ControladorListagem(repositorioUsuarios);
-    this.controladorVagas = new ControladorVagas(fabrica.criarRepositorioVagas(), repositorioUsuarios);
+    const repositorioVagas = fabrica.criarRepositorioVagas();
+    this.controladorVagas = new ControladorVagas(repositorioVagas, repositorioUsuarios, repositorioInscricoes);
     this.controladorAcessos = new ControladorAcessos(repositorioUsuarios, repositorioAcessos, registrador);
   }
 

@@ -7,12 +7,17 @@ import { Voluntario } from '../entidades/Voluntario.js';
 import { RepositorioInscricoesRAM } from '../infra/RepositorioInscricoesRAM.js';
 import { RepositorioUsuariosRAM } from '../infra/RepositorioUsuariosRAM.js';
 import { RepositorioVagasRAM } from '../infra/RepositorioVagasRAM.js';
+import { ControladorCadastro } from './ControladorCadastro.js';
 import { ControladorInscricoes } from './ControladorInscricoes.js';
+import { ControladorVagas } from './ControladorVagas.js';
 
 const SENHA_VALIDA = 'Abcdef@1';
 
 describe('ControladorInscricoes', () => {
   let controlador: ControladorInscricoes;
+  let controladorCadastro: ControladorCadastro;
+  let controladorVagas: ControladorVagas;
+  let inscricoes: RepositorioInscricoesRAM;
   let ongId: number;
   let rafael: number;
   let joao: number;
@@ -27,7 +32,10 @@ describe('ControladorInscricoes', () => {
     rafael = voluntario('Rafael', 'rafael');
     joao = voluntario('João', 'joao');
     vagaId = vagas.adicionar(new Vaga(ongId, '2026-12-20', 'Centro Comunitário', 1, ['enfermagem'])).id!;
-    controlador = new ControladorInscricoes(new RepositorioInscricoesRAM(), vagas, usuarios);
+    inscricoes = new RepositorioInscricoesRAM();
+    controlador = new ControladorInscricoes(inscricoes, vagas, usuarios);
+    controladorCadastro = new ControladorCadastro(usuarios, undefined, inscricoes);
+    controladorVagas = new ControladorVagas(vagas, usuarios, inscricoes);
   });
 
   it('deve_registrar_a_inscricao_como_pendente', () => {
@@ -75,5 +83,21 @@ describe('ControladorInscricoes', () => {
 
   it('deve_lancar_erro_ao_aprovar_inscricao_inexistente', () => {
     expect(() => controlador.aprovarInscricao(999)).toThrow(EntidadeNaoEncontradaError);
+  });
+
+  it('deve_remover_as_inscricoes_junto_com_o_voluntario', () => {
+    controlador.inscrever(rafael, vagaId);
+
+    controladorCadastro.removerUsuario(rafael);
+
+    expect(inscricoes.listarPorVaga(vagaId)).toEqual([]);
+  });
+
+  it('deve_remover_as_inscricoes_junto_com_a_vaga', () => {
+    controlador.inscrever(rafael, vagaId);
+
+    controladorVagas.removerVaga(vagaId);
+
+    expect(inscricoes.listarPorVaga(vagaId)).toEqual([]);
   });
 });

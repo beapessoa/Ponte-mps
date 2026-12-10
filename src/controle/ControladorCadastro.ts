@@ -1,5 +1,6 @@
 import { Ong } from '../entidades/Ong.js';
 import { RepositorioAcessos } from '../entidades/RepositorioAcessos.js';
+import { RepositorioInscricoes } from '../entidades/RepositorioInscricoes.js';
 import { RepositorioUsuarios } from '../entidades/RepositorioUsuarios.js';
 import { Voluntario } from '../entidades/Voluntario.js';
 import { CamposObrigatoriosError } from '../entidades/erros/ErroDeValidacao.js';
@@ -9,6 +10,7 @@ export class ControladorCadastro {
   constructor(
     private readonly repositorio: RepositorioUsuarios,
     private readonly repositorioAcessos?: RepositorioAcessos,
+    private readonly repositorioInscricoes?: RepositorioInscricoes,
   ) {}
 
   cadastrarONG(
@@ -93,9 +95,10 @@ export class ControladorCadastro {
     return voluntario;
   }
 
-  /** Remove o usuário e seu histórico de acessos, para que um id reaproveitado não herde acessos de outra pessoa. */
+  /** Remove o usuário, seus acessos e suas inscrições, para que um id reaproveitado não herde dados de outra pessoa. */
   removerUsuario(id: number): void {
     this.repositorio.remover(id);
     this.repositorioAcessos?.removerPorUsuario(id);
+    this.repositorioInscricoes?.removerPorVoluntario(id);
   }
 }

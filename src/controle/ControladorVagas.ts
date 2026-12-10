@@ -1,4 +1,5 @@
 import { Ong } from '../entidades/Ong.js';
+import { RepositorioInscricoes } from '../entidades/RepositorioInscricoes.js';
 import { RepositorioUsuarios } from '../entidades/RepositorioUsuarios.js';
 import { RepositorioVagas } from '../entidades/RepositorioVagas.js';
 import { Vaga } from '../entidades/Vaga.js';
@@ -20,6 +21,7 @@ export class ControladorVagas {
   constructor(
     private readonly repositorio: RepositorioVagas,
     private readonly repositorioUsuarios: RepositorioUsuarios,
+    private readonly repositorioInscricoes?: RepositorioInscricoes,
   ) {}
 
   publicarVaga(
@@ -67,7 +69,9 @@ export class ControladorVagas {
     return this.repositorio.atualizar(vaga);
   }
 
+  /** Remove a vaga e suas inscrições, para que um id reaproveitado não herde inscritos. */
   removerVaga(id: number): void {
     this.repositorio.remover(id);
+    this.repositorioInscricoes?.removerPorVaga(id);
   }
 }
