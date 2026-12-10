@@ -1,6 +1,7 @@
 import { AdaptadorRegistradorPino } from '../infra/AdaptadorRegistradorPino.js';
 import { criarFabricaRepositorios, TipoPersistencia } from '../infra/fabricaRepositorios.js';
 import { FabricaRepositorios } from '../entidades/FabricaRepositorios.js';
+import { Inscricao } from '../entidades/Inscricao.js';
 import { Ong } from '../entidades/Ong.js';
 import { Registrador } from '../entidades/Registrador.js';
 import { Usuario } from '../entidades/Usuario.js';
@@ -8,10 +9,12 @@ import { Vaga } from '../entidades/Vaga.js';
 import { Voluntario } from '../entidades/Voluntario.js';
 import { ControladorAcessos, FormatoRelatorio } from './ControladorAcessos.js';
 import { ControladorCadastro } from './ControladorCadastro.js';
+import { ControladorInscricoes } from './ControladorInscricoes.js';
 import { ControladorListagem } from './ControladorListagem.js';
 import { ControladorVagas } from './ControladorVagas.js';
 import { Invocador } from './comandos/Comando.js';
 import {
+  ComandoAprovarInscricao,
   ComandoAtualizarONG,
   ComandoAtualizarVaga,
   ComandoAtualizarVoluntario,
@@ -19,7 +22,9 @@ import {
   ComandoCadastrarVoluntario,
   ComandoEntrar,
   ComandoGerarRelatorioAcessos,
+  ComandoInscrever,
   ComandoPublicarVaga,
+  ComandoRecusarInscricao,
   ComandoRemoverUsuario,
   ComandoRemoverVaga,
 } from './comandos/ComandosFachada.js';
@@ -27,7 +32,7 @@ import {
 /**
  * Fachada única (Facade) para os Controllers do sistema, acessível por uma
  * única instância compartilhada (Singleton). Unifica cadastro/listagem de
- * usuários, o CRUD de vagas e os acessos atrás de uma única API. As operações
+ * usuários, o CRUD de vagas, as inscrições e os acessos atrás de uma única API. As operações
  * que alteram estado ou autenticam viram Comandos (Command) executados por um
  * `Invocador`, que também desfaz a última atualização de vaga (Memento).
  */
@@ -38,6 +43,7 @@ export class FacadeSingletonController {
   private readonly controladorListagem: ControladorListagem;
   private readonly controladorVagas: ControladorVagas;
   private readonly controladorAcessos: ControladorAcessos;
+  private readonly controladorInscricoes: ControladorInscricoes;
   private readonly invocador = new Invocador();
 
   private constructor(
@@ -46,10 +52,13 @@ export class FacadeSingletonController {
   ) {
     const repositorioUsuarios = fabrica.criarRepositorioUsuarios();
     const repositorioAcessos = fabrica.criarRepositorioAcessos();
-    this.controladorCadastro = new ControladorCadastro(repositorioUsuarios, repositorioAcessos);
+    const repositorioInscricoes = fabrica.criarRepositorioInscricoes();
+    this.controladorCadastro = new ControladorCadastro(repositorioUsuarios, repositorioAcessos, repositorioInscricoes);
     this.controladorListagem = new ControladorListagem(repositorioUsuarios);
-    this.controladorVagas = new ControladorVagas(fabrica.criarRepositorioVagas(), repositorioUsuarios);
+    const repositorioVagas = fabrica.criarRepositorioVagas();
+    this.controladorVagas = new ControladorVagas(repositorioVagas, repositorioUsuarios, repositorioInscricoes);
     this.controladorAcessos = new ControladorAcessos(repositorioUsuarios, repositorioAcessos, registrador);
+    this.controladorInscricoes = new ControladorInscricoes(repositorioInscricoes, repositorioVagas, repositorioUsuarios);
   }
 
   /**
@@ -169,6 +178,22 @@ export class FacadeSingletonController {
 
   removerVaga(id: number): void {
     this.invocador.executar(new ComandoRemoverVaga(this.controladorVagas, id));
+  }
+
+  inscrever(voluntarioId: number, vagaId: number): Inscricao {
+    return this.invocador.executar(new ComandoInscrever(this.controladorInscricoes, voluntarioId, vagaId));
+  }
+
+  listarInscricoes(vagaId: number): Inscricao[] {
+    return this.controladorInscricoes.listarInscricoes(vagaId);
+  }
+
+  aprovarInscricao(id: number): Inscricao {
+    return this.invocador.executar(new ComandoAprovarInscricao(this.controladorInscricoes, id));
+  }
+
+  recusarInscricao(id: number): Inscricao {
+    return this.invocador.executar(new ComandoRecusarInscricao(this.controladorInscricoes, id));
   }
 
   entrar(login: string, senha: string): Omit<Usuario, 'senha'> {

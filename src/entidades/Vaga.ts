@@ -23,6 +23,11 @@ export class Vaga {
     this.habilidadesExigidas = habilidadesExigidas;
   }
 
+  /** RN06: não cabem mais aprovados do que a quantidade de posições. */
+  estaLotada(aprovados: number): boolean {
+    return aprovados >= this.quantidadeVagas;
+  }
+
   criarMemento(): VagaMemento {
     return new VagaMemento(this);
   }

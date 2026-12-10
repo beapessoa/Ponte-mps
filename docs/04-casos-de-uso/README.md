@@ -1,6 +1,6 @@
 # Casos de uso
 
-> Diagrama com **todos** os casos de uso do sistema e descrição detalhada de cada um. UC01, UC02, UC08 (Sprint 1/2, Gerenciamento de Usuários) e UC03, UC09–UC12 (Sprint 3, CRUD de Vaga e de Usuário) UC13–UC14 (Sprint 4, acessos) e UC15 (Sprint 5, desfazer atualização de vaga) estão implementados — os demais são especificados para orientar o desenvolvimento das próximas sprints (ver [`docs/00-entregas.md`](../00-entregas.md)).
+> Diagrama com **todos** os casos de uso do sistema e descrição detalhada de cada um. UC01, UC02, UC08 (Sprint 1/2, Gerenciamento de Usuários) e UC03, UC09–UC12 (Sprint 3, CRUD de Vaga e de Usuário) UC13–UC14 (Sprint 4, acessos) UC15 (Sprint 5, desfazer atualização de vaga) e UC05–UC06 (Sprint 6, inscrições, sem lembretes) estão implementados — os demais são especificados para orientar o desenvolvimento das próximas sprints (ver [`docs/00-entregas.md`](../00-entregas.md)).
 
 ## Diagrama de casos de uso
 
@@ -70,8 +70,8 @@ Os três casos de uso mais relevantes, descritos em detalhe (fluxo principal, fl
 | UC02 Cadastrar Voluntário | Voluntário | RF02, NF-USA-02, NF-SEG-01 | Implementado (Sprint 1) | [UC02](UC02-cadastrar-voluntario.md) |
 | UC03 Publicar Vaga | ONG | RF03, NF-USA-01 | Implementado (Sprint 3) | [UC03](UC03-publicar-vaga.md) |
 | UC04 Buscar/Receber Sugestão (Match) | Voluntário | RF04, NF-USA-02, NF-DES-01 | Não implementado | [UC04](UC04-buscar-match.md) |
-| UC05 Inscrever-se em Vaga | Voluntário | RF05, NF-USA-02, NF-CON-01 | Não implementado | [UC05](UC05-inscrever-se-em-vaga.md) |
-| UC06 Gerenciar Inscrições | ONG | RF06, RF08, NF-USA-01, NF-CON-01 | Não implementado | [UC06](UC06-gerenciar-inscricoes.md) |
+| UC05 Inscrever-se em Vaga | Voluntário | RF05, NF-USA-02, NF-CON-01 | Implementado (Sprint 6) | [UC05](UC05-inscrever-se-em-vaga.md) |
+| UC06 Gerenciar Inscrições | ONG | RF06, RF08, NF-USA-01, NF-CON-01 | Parcial (Sprint 6): sem lembretes | [UC06](UC06-gerenciar-inscricoes.md) |
 | UC07 Avaliar Mutuamente | ONG, Voluntário | RF07, RF09, RF10, NF-SEG-01, NF-CON-01 | Não implementado | [UC07](UC07-avaliar-mutuamente.md) |
 | UC08 Listar Usuários Cadastrados | ONG, Voluntário | — | Implementado (Sprint 1) | [UC08](UC08-listar-usuarios.md) |
 | UC09 Atualizar Vaga | ONG | RF11 | Implementado (Sprint 3) | [UC09](UC09-atualizar-vaga.md) |
