@@ -165,6 +165,19 @@ describe('FacadeSingletonController', () => {
     expect(facade.listarInscricoes(vaga.id!).map((i) => i.status)).toEqual(['aprovada']);
   });
 
+  it('deve_gerar_o_lembrete_no_log_ao_aprovar_uma_inscricao', () => {
+    const mensagens: string[] = [];
+    const registrador: Registrador = { registrar: (_nivel, mensagem) => mensagens.push(mensagem), fechar: () => {} };
+    const facade = FacadeSingletonController.inicializar('ram', registrador);
+    const ong = facade.cadastrarONG('Amigos do Bairro', 'amigos', SENHA_VALIDA, 'Saúde', 'Ações de saúde.');
+    const voluntario = facade.cadastrarVoluntario('Rafael', 'rafael', SENHA_VALIDA, ['enfermagem'], 'manhãs', 'João Pessoa/PB');
+    const vaga = facade.publicarVaga(ong.id!, '2026-12-20', 'Centro Comunitário', 5, ['enfermagem']);
+
+    facade.aprovarInscricao(facade.inscrever(voluntario.id!, vaga.id!).id!);
+
+    expect(mensagens).toContain('Lembrete de ação enviado ao voluntário');
+  });
+
   describe('desfazer a última atualização de vaga (Command + Memento)', () => {
     const publicar = (facade: FacadeSingletonController) => {
       const ong = facade.cadastrarONG('Casa Amiga', 'casaamiga', SENHA_VALIDA, 'Educação', 'Reforço escolar');
