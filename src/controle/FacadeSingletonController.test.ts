@@ -153,6 +153,18 @@ describe('FacadeSingletonController', () => {
 
     expect(facade.gerarRelatorioAcessos('csv')).toMatch(/^Rafael,rafael,Voluntário,2,/m);
   });
+  it('deve_inscrever_listar_e_aprovar_atraves_da_fachada', () => {
+    const facade = FacadeSingletonController.obterInstancia();
+    const ong = facade.cadastrarONG('Amigos do Bairro', 'amigos', SENHA_VALIDA, 'Saúde', 'Ações de saúde.');
+    const voluntario = facade.cadastrarVoluntario('Rafael', 'rafael', SENHA_VALIDA, ['enfermagem'], 'manhãs', 'João Pessoa/PB');
+    const vaga = facade.publicarVaga(ong.id!, '2026-12-20', 'Centro Comunitário', 5, ['enfermagem']);
+
+    const inscricao = facade.inscrever(voluntario.id!, vaga.id!);
+    facade.aprovarInscricao(inscricao.id!);
+
+    expect(facade.listarInscricoes(vaga.id!).map((i) => i.status)).toEqual(['aprovada']);
+  });
+
   describe('desfazer a última atualização de vaga (Command + Memento)', () => {
     const publicar = (facade: FacadeSingletonController) => {
       const ong = facade.cadastrarONG('Casa Amiga', 'casaamiga', SENHA_VALIDA, 'Educação', 'Reforço escolar');

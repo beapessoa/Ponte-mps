@@ -1,3 +1,4 @@
+import { Inscricao } from '../../entidades/Inscricao.js';
 import { Ong } from '../../entidades/Ong.js';
 import { Vaga } from '../../entidades/Vaga.js';
 import { VagaMemento } from '../../entidades/VagaMemento.js';
@@ -5,6 +6,7 @@ import { Voluntario } from '../../entidades/Voluntario.js';
 import { Usuario } from '../../entidades/Usuario.js';
 import { ControladorAcessos, FormatoRelatorio } from '../ControladorAcessos.js';
 import { ControladorCadastro } from '../ControladorCadastro.js';
+import { ControladorInscricoes } from '../ControladorInscricoes.js';
 import { ControladorVagas } from '../ControladorVagas.js';
 import { Comando, ComandoDesfazivel } from './Comando.js';
 
@@ -114,5 +116,30 @@ export class ComandoGerarRelatorioAcessos implements Comando<string> {
   constructor(private readonly controlador: ControladorAcessos, private readonly formato: FormatoRelatorio) {}
   executar(): string {
     return this.controlador.gerarRelatorio(this.formato);
+  }
+}
+
+export class ComandoInscrever implements Comando<Inscricao> {
+  constructor(
+    private readonly controlador: ControladorInscricoes,
+    private readonly voluntarioId: number,
+    private readonly vagaId: number,
+  ) {}
+  executar(): Inscricao {
+    return this.controlador.inscrever(this.voluntarioId, this.vagaId);
+  }
+}
+
+export class ComandoAprovarInscricao implements Comando<Inscricao> {
+  constructor(private readonly controlador: ControladorInscricoes, private readonly id: number) {}
+  executar(): Inscricao {
+    return this.controlador.aprovarInscricao(this.id);
+  }
+}
+
+export class ComandoRecusarInscricao implements Comando<Inscricao> {
+  constructor(private readonly controlador: ControladorInscricoes, private readonly id: number) {}
+  executar(): Inscricao {
+    return this.controlador.recusarInscricao(this.id);
   }
 }
