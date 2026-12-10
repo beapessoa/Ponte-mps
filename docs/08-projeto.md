@@ -24,7 +24,7 @@ src/
 
 ### Diagrama de classes final (C4 nível 4, código), colorido por padrão
 
-Este é o nível 4 (código) do modelo C4: ele detalha os componentes do [diagrama de componentes (C4 nível 3)](07-arquitetura/README.md#93-componentes-c4-nível-3-colorido-por-padrão). Mostra o sistema das Sprints 1 a 6 (usuários, vagas, fachada, acessos, relatórios, desfazer, inscrições e lembretes) e separa a camada **business** (entidades e controle) da camada **infra**. Cada classe tem a cor do padrão de projeto em que ela participa, conforme a legenda abaixo. Para não poluir, as exceções aparecem no diagrama seguinte.
+Este é o nível 4 (código) do modelo C4: ele detalha os componentes do [diagrama de componentes (C4 nível 3)](07-arquitetura/README.md#93-componentes-c4-nível-3-colorido-por-padrão). Mostra o sistema das Sprints 1 a 6 (usuários, vagas, fachada, acessos, relatórios, desfazer, inscrições e lembretes) e separa a camada **business** (entidades e controle) da camada **infra**. Cada classe tem a cor do padrão de projeto em que ela participa, conforme a legenda abaixo. Como o sistema já tem mais de 50 classes, o nível 4 está dividido em dois tipos de diagrama, para que dê para ler: uma **visão geral**, com todas as classes só pelo nome e agrupadas por camada, e **um diagrama por grupo de padrões**, com os atributos, métodos e relacionamentos de cada grupo. As exceções aparecem no último diagrama.
 
 **Legenda das cores**
 
@@ -64,358 +64,491 @@ flowchart LR
 
 Quando uma classe participa de dois padrões, o preenchimento indica o principal e a borda grossa indica o segundo: `FacadeSingletonController` tem o preenchimento do Facade e a borda do Singleton, e `ComandoAtualizarVaga` tem o preenchimento do Command e a borda do Memento (caretaker). A lista completa de papéis de cada classe está na [seção 3](#3-padrões-de-projeto-utilizados). O Strategy (RF04, Match) ainda não foi implementado e aparece tracejado como **previsto**.
 
+#### Visão geral: todas as classes, por camada
+
+Cada caixa é uma classe, só com o nome (a lista de membros está nos diagramas por grupo, mais abaixo). As classes estão agrupadas nas camadas do projeto (`fronteira`, `controle`, `entidades` e `infra`; ver a [seção 1](#1-divisão-de-pacotes)) e têm a cor do padrão da legenda. Para não cruzar o desenho, só aparecem os relacionamentos estruturais principais: **seta de linha cheia** = herança (a seta aponta para a classe mãe); **seta tracejada** = realização de uma interface; **seta grossa** = composição da fachada (cada controlador e o `Invocador` são partes do `FacadeSingletonController`); a seta da `Cli` mostra que a fronteira só fala com a fachada. As dependências entre camadas seguem a regra da seção 1 e as demais ligações ficam para os diagramas por grupo.
+
 ```mermaid
+%%{init: {"flowchart": {"nodeSpacing": 20, "rankSpacing": 50}, "themeVariables": {"fontSize": "15px"}}}%%
+flowchart TB
+    subgraph FRONT["fronteira"]
+        direction TB
+        Cli["Cli"]
+    end
+    subgraph CTRL["controle (business)"]
+        direction TB
+        CCad["ControladorCadastro"]
+        CLis["ControladorListagem"]
+        CVag["ControladorVagas"]
+        CAce["ControladorAcessos"]
+        CIns["ControladorInscricoes"]
+        Inv["Invocador"]
+        Fac["FacadeSingletonController"]
+        COut["Comandos da fachada (12)"]
+        CAtV["ComandoAtualizarVaga"]
+        CmdD["«interface»<br/>ComandoDesfazivel"]
+        Cmd["«interface»<br/>Comando"]
+        RelH["RelatorioAcessosHTML"]
+        RelC["RelatorioAcessosCSV"]
+        Rel["«abstract»<br/>RelatorioAcessos"]
+        Lem["LembreteAcao"]
+        Est["«interface»<br/>EstrategiaMatch<br/>(previsto)"]
+    end
+    subgraph ENT["entidades (business)"]
+        direction TB
+        Ong["Ong"]
+        Vol["Voluntario"]
+        IPen["InscricaoPendente"]
+        IApr["InscricaoAprovada"]
+        IRec["InscricaoRecusada"]
+        Usu["«abstract»<br/>Usuario"]
+        EIns["«abstract»<br/>EstadoInscricao"]
+        Ins["Inscricao"]
+        Vag["Vaga"]
+        VagM["VagaMemento"]
+        Ace["Acesso"]
+        RU["«interface»<br/>RepositorioUsuarios"]
+        RV["«interface»<br/>RepositorioVagas"]
+        RA["«interface»<br/>RepositorioAcessos"]
+        RI["«interface»<br/>RepositorioInscricoes"]
+        FR["«interface»<br/>FabricaRepositorios"]
+        Reg["«interface»<br/>Registrador"]
+        Obs["«interface»<br/>ObservadorInscricao"]
+    end
+    subgraph INF["infra"]
+        direction LR
+        RURAM["RepositorioUsuariosRAM"]
+        RVRAM["RepositorioVagasRAM"]
+        RARAM["RepositorioAcessosRAM"]
+        RIRAM["RepositorioInscricoesRAM"]
+        RUARQ["RepositorioUsuariosArquivo"]
+        RVARQ["RepositorioVagasArquivo"]
+        RAARQ["RepositorioAcessosArquivo"]
+        RIARQ["RepositorioInscricoesArquivo"]
+        FRRAM["FabricaRepositoriosRAM"]
+        FRARQ["FabricaRepositoriosArquivo"]
+        Pino["AdaptadorRegistradorPino"]
+        CFab["«função»<br/>criarFabricaRepositorios"]
+    end
+
+    Cli --> Fac
+    Cmd ~~~ IPen
+    Obs ~~~ RURAM
+    Reg ~~~ RUARQ
+    CCad ==> Fac
+    CLis ==> Fac
+    CVag ==> Fac
+    CAce ==> Fac
+    CIns ==> Fac
+    Inv ==> Fac
+    Fac ~~~ COut
+    Fac ~~~ CAtV
+    Fac ~~~ RelH
+    Fac ~~~ RelC
+    Fac ~~~ Lem
+    Fac ~~~ Est
+    COut -.-> Cmd
+    CAtV -.-> CmdD
+    CmdD --> Cmd
+    RelH --> Rel
+    RelC --> Rel
+    Lem ~~~ Obs
+    Ong --> Usu
+    Vol --> Usu
+    IPen --> EIns
+    IApr --> EIns
+    IRec --> EIns
+    EIns ~~~ Ins
+    EIns ~~~ Vag
+    Usu ~~~ VagM
+    Usu ~~~ Ace
+    Ins ~~~ RU
+    Vag ~~~ RV
+    VagM ~~~ RA
+    Ace ~~~ RI
+    Ace ~~~ FR
+    RU ~~~ Reg
+    RV ~~~ Obs
+    RURAM ~~~ RVRAM ~~~ RARAM ~~~ RIRAM ~~~ FRRAM
+    RUARQ ~~~ RVARQ ~~~ RAARQ ~~~ RIARQ ~~~ FRARQ
+    Pino ~~~ CFab
+
+    style Cli fill:#ffffff,stroke:#9e9e9e,stroke-width:2px,color:#000
+    style Fac fill:#f0f4c3,stroke:#6a1b9a,stroke-width:4px,color:#000
+    style CCad fill:#ffffff,stroke:#9e9e9e,stroke-width:2px,color:#000
+    style CLis fill:#ffffff,stroke:#9e9e9e,stroke-width:2px,color:#000
+    style CVag fill:#ffffff,stroke:#9e9e9e,stroke-width:2px,color:#000
+    style CAce fill:#ffffff,stroke:#9e9e9e,stroke-width:2px,color:#000
+    style CIns fill:#ffccbc,stroke:#bf360c,stroke-width:2px,color:#000
+    style Inv fill:#c5cae9,stroke:#283593,stroke-width:2px,color:#000
+    style Cmd fill:#c5cae9,stroke:#283593,stroke-width:2px,color:#000
+    style CmdD fill:#c5cae9,stroke:#283593,stroke-width:2px,color:#000
+    style CAtV fill:#c5cae9,stroke:#4e342e,stroke-width:4px,color:#000
+    style COut fill:#c5cae9,stroke:#283593,stroke-width:2px,color:#000
+    style Rel fill:#f8bbd0,stroke:#ad1457,stroke-width:2px,color:#000
+    style RelH fill:#f8bbd0,stroke:#ad1457,stroke-width:2px,color:#000
+    style RelC fill:#f8bbd0,stroke:#ad1457,stroke-width:2px,color:#000
+    style Lem fill:#ffccbc,stroke:#bf360c,stroke-width:2px,color:#000
+    style Est fill:#eeeeee,stroke:#616161,stroke-dasharray:6 4,color:#000
+    style Usu fill:#ffffff,stroke:#9e9e9e,stroke-width:2px,color:#000
+    style Ong fill:#ffffff,stroke:#9e9e9e,stroke-width:2px,color:#000
+    style Vol fill:#ffffff,stroke:#9e9e9e,stroke-width:2px,color:#000
+    style Ace fill:#ffffff,stroke:#9e9e9e,stroke-width:2px,color:#000
+    style Vag fill:#d7ccc8,stroke:#4e342e,stroke-width:2px,color:#000
+    style VagM fill:#d7ccc8,stroke:#4e342e,stroke-width:2px,color:#000
+    style Ins fill:#c8e6c9,stroke:#2e7d32,stroke-width:2px,color:#000
+    style EIns fill:#c8e6c9,stroke:#2e7d32,stroke-width:2px,color:#000
+    style IPen fill:#c8e6c9,stroke:#2e7d32,stroke-width:2px,color:#000
+    style IApr fill:#c8e6c9,stroke:#2e7d32,stroke-width:2px,color:#000
+    style IRec fill:#c8e6c9,stroke:#2e7d32,stroke-width:2px,color:#000
+    style RU fill:#bbdefb,stroke:#0d47a1,stroke-width:2px,color:#000
+    style RV fill:#bbdefb,stroke:#0d47a1,stroke-width:2px,color:#000
+    style RA fill:#bbdefb,stroke:#0d47a1,stroke-width:2px,color:#000
+    style RI fill:#bbdefb,stroke:#0d47a1,stroke-width:2px,color:#000
+    style FR fill:#b2dfdb,stroke:#00695c,stroke-width:2px,color:#000
+    style Reg fill:#fff59d,stroke:#f57f17,stroke-width:2px,color:#000
+    style Obs fill:#ffccbc,stroke:#bf360c,stroke-width:2px,color:#000
+    style RURAM fill:#bbdefb,stroke:#0d47a1,stroke-width:2px,color:#000
+    style RUARQ fill:#bbdefb,stroke:#0d47a1,stroke-width:2px,color:#000
+    style RVRAM fill:#bbdefb,stroke:#0d47a1,stroke-width:2px,color:#000
+    style RVARQ fill:#bbdefb,stroke:#0d47a1,stroke-width:2px,color:#000
+    style RARAM fill:#bbdefb,stroke:#0d47a1,stroke-width:2px,color:#000
+    style RAARQ fill:#bbdefb,stroke:#0d47a1,stroke-width:2px,color:#000
+    style RIRAM fill:#bbdefb,stroke:#0d47a1,stroke-width:2px,color:#000
+    style RIARQ fill:#bbdefb,stroke:#0d47a1,stroke-width:2px,color:#000
+    style FRRAM fill:#b2dfdb,stroke:#00695c,stroke-width:2px,color:#000
+    style FRARQ fill:#b2dfdb,stroke:#00695c,stroke-width:2px,color:#000
+    style Pino fill:#fff59d,stroke:#f57f17,stroke-width:2px,color:#000
+    style CFab fill:#ffe0b2,stroke:#e65100,stroke-width:2px,color:#000
+```
+
+Duas leituras úteis: na camada `infra`, cada interface de repositório e de fábrica das `entidades` tem uma implementação em RAM e uma em arquivo (as portas implementadas pela `infra`, [ADR-0001](07-arquitetura/adr/0001-persistencia-substituivel.md)); e a `EstrategiaMatch` (cinza tracejado) é o Strategy **previsto**, que ainda não existe no código.
+
+#### Diagramas por grupo de padrões
+
+Cada diagrama abaixo mostra um grupo de padrões com os atributos e métodos relevantes. As classes têm a mesma cor da legenda e o papel de cada uma está na [tabela da seção 3](#3-padrões-de-projeto-utilizados). Os tipos de retorno de alguns métodos foram omitidos para o desenho caber; as assinaturas completas estão no código em `src/`.
+
+##### Persistência: Repository, Abstract Factory e Factory Method
+
+`criarFabricaRepositorios(tipo)` (Factory Method, uma função, por isso o estereótipo «função») escolhe a fábrica concreta no início da execução; a fábrica (Abstract Factory) cria a família de repositórios do mesmo tipo (RAM ou arquivo); e cada repositório é uma interface (Repository) com duas implementações. O desenho mostra a família de usuários como exemplo, porque vagas, acessos e inscrições seguem o mesmo molde — ver [ADR-0003](07-arquitetura/adr/0003-repository-abstract-factory.md).
+
+```mermaid
+%%{init: {"themeVariables": {"fontSize": "16px"}}}%%
+
 classDiagram
-    namespace business_entidades {
-        class Usuario {
-            <<abstract>>
-            +id: number
-            +nome: string
-            +login: string
-            +senha: string
-            #Usuario(nome, login, senha)
-        }
-        class Ong {
-            +areaAtuacao: string
-            +descricao: string
-        }
-        class Voluntario {
-            +habilidades: string[]
-            +disponibilidade: string
-            +localizacao: string
-        }
-        class Vaga {
-            +id: number
-            +ongId: number
-            +data: string
-            +local: string
-            +quantidadeVagas: number
-            +habilidadesExigidas: string[]
-            +estaLotada(aprovados) boolean
-            +criarMemento() VagaMemento
-            +restaurar(memento) void
-        }
-        class VagaMemento {
-            +data: string
-            +local: string
-            +quantidadeVagas: number
-            +habilidadesExigidas: string[]
-        }
-        class Inscricao {
-            +id: number
-            +voluntarioId: number
-            +vagaId: number
-            -estado: EstadoInscricao
-            +status: StatusInscricao
-            +aprovar() void
-            +recusar() void
-            +mudarEstado(estado) void
-        }
-        class EstadoInscricao {
-            <<abstract>>
-            +status: StatusInscricao
-            +aprovar(inscricao) void
-            +recusar(inscricao) void
-        }
-        class InscricaoPendente
-        class InscricaoAprovada
-        class InscricaoRecusada
-        class RepositorioInscricoes {
-            <<interface>>
-            +adicionar(inscricao) Inscricao
-            +buscarPorId(id) Inscricao
-            +listarPorVaga(vagaId) Inscricao[]
-            +atualizar(inscricao) Inscricao
-            +removerPorVaga(vagaId) void
-            +removerPorVoluntario(voluntarioId) void
-        }
-        class Acesso {
-            +id: number
-            +usuarioId: number
-            +dataHora: Date
-        }
-        class RepositorioUsuarios {
-            <<interface>>
-            +adicionar(usuario) Usuario
-            +buscarPorId(id) Usuario
-            +listarTodos() Usuario[]
-            +atualizar(usuario) Usuario
-            +remover(id) void
-        }
-        class RepositorioVagas {
-            <<interface>>
-            +adicionar(vaga) Vaga
-            +buscarPorId(id) Vaga
-            +listarTodas() Vaga[]
-            +atualizar(vaga) Vaga
-            +remover(id) void
-        }
-        class RepositorioAcessos {
-            <<interface>>
-            +adicionar(acesso) Acesso
-            +listarTodos() Acesso[]
-        }
-        class FabricaRepositorios {
-            <<interface>>
-            +criarRepositorioUsuarios() RepositorioUsuarios
-            +criarRepositorioVagas() RepositorioVagas
-            +criarRepositorioAcessos() RepositorioAcessos
-            +criarRepositorioInscricoes() RepositorioInscricoes
-        }
-        class Registrador {
-            <<interface>>
-            +registrar(nivel, mensagem, contexto) void
-        }
-        class ObservadorInscricao {
-            <<interface>>
-            +inscricaoAprovada(inscricao, vaga) void
-        }
+    direction TB
+    class criarFabricaRepositorios {
+        <<função>>
+        +criarFabricaRepositorios(tipo)$
     }
-
-    namespace business_controle {
-        class FacadeSingletonController {
-            -instancia: FacadeSingletonController$
-            +inicializar(tipoPersistencia, registrador)$ FacadeSingletonController
-            +obterInstancia()$ FacadeSingletonController
-            +contarEntidadesCadastradas() number
-            +entrar(login, senha) UsuarioSemSenha
-            +gerarRelatorioAcessos(formato) string
-            +desfazerUltimaAtualizacaoDeVaga() void
-            +inscrever(voluntarioId, vagaId) Inscricao
-            +listarInscricoes(vagaId) Inscricao[]
-            +aprovarInscricao(id) Inscricao
-            +recusarInscricao(id) Inscricao
-        }
-        class Comando {
-            <<interface>>
-            +executar() R
-        }
-        class ComandoDesfazivel {
-            <<interface>>
-            +desfazer() void
-        }
-        class Invocador {
-            -ultimoDesfazivel: ComandoDesfazivel
-            +executar(comando) R
-            +desfazerUltimo() void
-        }
-        class ComandoAtualizarVaga {
-            -anterior: VagaMemento
-            +executar() Vaga
-            +desfazer() void
-        }
-        class OutrosComandos["Comandos da fachada (12)"] {
-            +executar() R
-        }
-        class ControladorCadastro {
-            +cadastrarONG(nome, login, senha, areaAtuacao, descricao) Ong
-            +cadastrarVoluntario(nome, login, senha, habilidades, disponibilidade, localizacao) Voluntario
-            +atualizarONG(id, ...) Ong
-            +atualizarVoluntario(id, ...) Voluntario
-            +removerUsuario(id) void
-        }
-        class ControladorListagem {
-            +listarUsuarios() UsuarioSemSenha[]
-        }
-        class ControladorVagas {
-            +publicarVaga(ongId, data, local, quantidadeVagas, habilidadesExigidas) Vaga
-            +buscarVaga(id) Vaga
-            +listarVagas() Vaga[]
-            +atualizarVaga(id, dados) Vaga
-            +removerVaga(id) void
-            +restaurarVaga(id, memento) Vaga
-        }
-        class ControladorInscricoes {
-            -observadores: ObservadorInscricao[]
-            +adicionarObservador(observador) void
-            +inscrever(voluntarioId, vagaId) Inscricao
-            +listarInscricoes(vagaId) Inscricao[]
-            +aprovarInscricao(id) Inscricao
-            +recusarInscricao(id) Inscricao
-        }
-        class ControladorAcessos {
-            -agora: Relogio
-            +entrar(login, senha) UsuarioSemSenha
-            +gerarRelatorio(formato) string
-        }
-        class RelatorioAcessos {
-            <<abstract>>
-            +gerar(usuarios, acessos, geradoEm) string
-            -calcularEstatisticas(usuarios, acessos) EstatisticaUsuario[]
-            #cabecalho(geradoEm)* string
-            #linha(estatistica)* string
-            #rodape(totalAcessos, totalUsuarios)* string
-        }
-        class RelatorioAcessosHTML
-        class RelatorioAcessosCSV
-        class LembreteAcao {
-            -registrador: Registrador
-            +inscricaoAprovada(inscricao, vaga) void
-        }
-        class EstrategiaMatch["EstrategiaMatch (previsto)"] {
-            <<interface>>
-            +sugerir(voluntario, vagas) Vaga[]
-        }
+    class FabricaRepositorios {
+        <<interface>>
+        +criarRepositorioUsuarios()
+        +criarRepositorioVagas()
+        +criarRepositorioAcessos()
+        +criarRepositorioInscricoes()
     }
-
-    namespace infra {
-        class RepositorioUsuariosRAM
-        class RepositorioUsuariosArquivo {
-            -caminhoArquivo: string
-        }
-        class RepositorioVagasRAM
-        class RepositorioVagasArquivo {
-            -caminhoArquivo: string
-        }
-        class RepositorioAcessosRAM
-        class RepositorioAcessosArquivo {
-            -caminhoArquivo: string
-        }
-        class RepositorioInscricoesRAM
-        class RepositorioInscricoesArquivo {
-            -caminhoArquivo: string
-        }
-        class FabricaRepositoriosRAM
-        class FabricaRepositoriosArquivo {
-            -caminhos: CaminhosArquivos
-        }
-        class AdaptadorRegistradorPino {
-            -logger: Logger
-            +registrar(nivel, mensagem, contexto) void
-        }
-        class criarFabricaRepositorios {
-            <<função>>
-            +criarFabricaRepositorios(tipo)$ FabricaRepositorios
-        }
+    class FabricaRepositoriosRAM
+    class FabricaRepositoriosArquivo {
+        -caminhos: CaminhosArquivos
     }
-
-    class Cli {
-        <<fronteira>>
+    class RepositorioUsuarios {
+        <<interface>>
+        +adicionar(usuario) Usuario
+        +buscarPorId(id) Usuario
+        +listarTodos() Usuario[]
+        +atualizar(usuario) Usuario
+        +remover(id) void
     }
-
-    Usuario <|-- Ong
-    Usuario <|-- Voluntario
-    Vaga --> Ong : ongId
-    Vaga ..> VagaMemento : cria e restaura
-    Comando <|.. OutrosComandos
-    Comando <|-- ComandoDesfazivel
-    ComandoDesfazivel <|.. ComandoAtualizarVaga
-    ComandoAtualizarVaga ..> VagaMemento : guarda o estado anterior
-    Acesso --> Usuario : usuarioId
-    Inscricao --> Voluntario : voluntarioId
-    Inscricao --> Vaga : vagaId
-    Inscricao o-- EstadoInscricao : estado atual
-    EstadoInscricao <|-- InscricaoPendente
-    EstadoInscricao <|-- InscricaoAprovada
-    EstadoInscricao <|-- InscricaoRecusada
-
-    RepositorioUsuarios <|.. RepositorioUsuariosRAM
-    RepositorioUsuarios <|.. RepositorioUsuariosArquivo
-    RepositorioVagas <|.. RepositorioVagasRAM
-    RepositorioVagas <|.. RepositorioVagasArquivo
-    RepositorioAcessos <|.. RepositorioAcessosRAM
-    RepositorioAcessos <|.. RepositorioAcessosArquivo
-    RepositorioInscricoes <|.. RepositorioInscricoesRAM
-    RepositorioInscricoes <|.. RepositorioInscricoesArquivo
+    class RepositorioUsuariosRAM
+    class RepositorioUsuariosArquivo {
+        -caminhoArquivo: string
+    }
+    criarFabricaRepositorios ..> FabricaRepositorios : devolve a família escolhida
     FabricaRepositorios <|.. FabricaRepositoriosRAM
     FabricaRepositorios <|.. FabricaRepositoriosArquivo
     FabricaRepositoriosRAM ..> RepositorioUsuariosRAM : cria
-    FabricaRepositoriosRAM ..> RepositorioVagasRAM : cria
-    FabricaRepositoriosRAM ..> RepositorioAcessosRAM : cria
-    FabricaRepositoriosRAM ..> RepositorioInscricoesRAM : cria
     FabricaRepositoriosArquivo ..> RepositorioUsuariosArquivo : cria
-    FabricaRepositoriosArquivo ..> RepositorioVagasArquivo : cria
-    FabricaRepositoriosArquivo ..> RepositorioAcessosArquivo : cria
-    FabricaRepositoriosArquivo ..> RepositorioInscricoesArquivo : cria
-    Registrador <|.. AdaptadorRegistradorPino
-
-    Cli ..> FacadeSingletonController : único ponto de acesso
-    FacadeSingletonController ..> FabricaRepositorios : usa
-    FacadeSingletonController *-- ControladorCadastro
-    FacadeSingletonController *-- ControladorListagem
-    FacadeSingletonController *-- ControladorVagas
-    FacadeSingletonController *-- ControladorAcessos
-    FacadeSingletonController *-- ControladorInscricoes
-    FacadeSingletonController *-- Invocador
-    FacadeSingletonController ..> Comando : monta e entrega ao invocador
-    Invocador ..> Comando : executa
-    Invocador o-- ComandoDesfazivel : último desfazível
-    ComandoAtualizarVaga ..> ControladorVagas : receptor
-    OutrosComandos ..> ControladorCadastro : receptor
-    OutrosComandos ..> ControladorAcessos : receptor
-    OutrosComandos ..> ControladorInscricoes : receptor
-    ControladorInscricoes ..> RepositorioInscricoes
-    ControladorInscricoes ..> RepositorioVagas
-    ControladorInscricoes ..> RepositorioUsuarios : confirma que é um Voluntario
-    ControladorCadastro ..> RepositorioInscricoes : apaga ao remover usuário
-    ControladorVagas ..> RepositorioInscricoes : apaga ao remover vaga
-    ControladorCadastro ..> RepositorioUsuarios
-    ControladorListagem ..> RepositorioUsuarios
-    ControladorVagas ..> RepositorioVagas
-    ControladorVagas ..> RepositorioUsuarios : confirma que ongId é uma Ong
-    ControladorAcessos ..> RepositorioUsuarios
-    ControladorAcessos ..> RepositorioAcessos
-    ControladorAcessos ..> Registrador
-    ControladorAcessos ..> RelatorioAcessos : escolhe pelo formato
-    RelatorioAcessos <|-- RelatorioAcessosHTML
-    RelatorioAcessos <|-- RelatorioAcessosCSV
-    ControladorInscricoes o-- ObservadorInscricao : notifica ao aprovar
-    ObservadorInscricao <|.. LembreteAcao
-    LembreteAcao ..> Registrador : lembrete no log (RF08)
-    FacadeSingletonController ..> LembreteAcao : registra na inicialização
-    criarFabricaRepositorios ..> FabricaRepositorios : cria a família escolhida
-    FacadeSingletonController ..> criarFabricaRepositorios : usa
-    EstrategiaMatch ..> Voluntario : perfil (previsto)
-    EstrategiaMatch ..> Vaga : compatibilidade (previsto)
+    RepositorioUsuarios <|.. RepositorioUsuariosRAM
+    RepositorioUsuarios <|.. RepositorioUsuariosArquivo
+    note for RepositorioUsuarios "Vale o mesmo para RepositorioVagas,<br/>RepositorioAcessos e RepositorioInscricoes:<br/>cada uma tem uma interface, uma classe RAM<br/>e uma classe em arquivo, todas criadas pela fábrica."
 
     style criarFabricaRepositorios fill:#ffe0b2,stroke:#e65100,color:#000
-    style FacadeSingletonController fill:#f0f4c3,stroke:#6a1b9a,stroke-width:4px,color:#000
-    style RepositorioUsuarios fill:#bbdefb,stroke:#0d47a1,color:#000
-    style RepositorioVagas fill:#bbdefb,stroke:#0d47a1,color:#000
-    style RepositorioAcessos fill:#bbdefb,stroke:#0d47a1,color:#000
-    style RepositorioInscricoes fill:#bbdefb,stroke:#0d47a1,color:#000
-    style RepositorioUsuariosRAM fill:#bbdefb,stroke:#0d47a1,color:#000
-    style RepositorioUsuariosArquivo fill:#bbdefb,stroke:#0d47a1,color:#000
-    style RepositorioVagasRAM fill:#bbdefb,stroke:#0d47a1,color:#000
-    style RepositorioVagasArquivo fill:#bbdefb,stroke:#0d47a1,color:#000
-    style RepositorioAcessosRAM fill:#bbdefb,stroke:#0d47a1,color:#000
-    style RepositorioAcessosArquivo fill:#bbdefb,stroke:#0d47a1,color:#000
-    style RepositorioInscricoesRAM fill:#bbdefb,stroke:#0d47a1,color:#000
-    style RepositorioInscricoesArquivo fill:#bbdefb,stroke:#0d47a1,color:#000
     style FabricaRepositorios fill:#b2dfdb,stroke:#00695c,color:#000
     style FabricaRepositoriosRAM fill:#b2dfdb,stroke:#00695c,color:#000
     style FabricaRepositoriosArquivo fill:#b2dfdb,stroke:#00695c,color:#000
-    style Registrador fill:#fff59d,stroke:#f57f17,color:#000
-    style AdaptadorRegistradorPino fill:#fff59d,stroke:#f57f17,color:#000
-    style RelatorioAcessos fill:#f8bbd0,stroke:#ad1457,color:#000
-    style RelatorioAcessosHTML fill:#f8bbd0,stroke:#ad1457,color:#000
-    style RelatorioAcessosCSV fill:#f8bbd0,stroke:#ad1457,color:#000
+    style RepositorioUsuarios fill:#bbdefb,stroke:#0d47a1,color:#000
+    style RepositorioUsuariosRAM fill:#bbdefb,stroke:#0d47a1,color:#000
+    style RepositorioUsuariosArquivo fill:#bbdefb,stroke:#0d47a1,color:#000
+```
+
+##### Fachada, Singleton e Command
+
+A `Cli` só enxerga o `FacadeSingletonController` (Facade), que tem uma única instância compartilhada (Singleton, borda roxa grossa). Na Sprint 5, as operações da fachada viraram comandos executados pelo `Invocador` (Command); `ComandoAtualizarVaga` é o comando desfazível, e por isso tem também a borda marrom do Memento (próximo diagrama) — ver [ADR-0002](07-arquitetura/adr/0002-facade-singleton-controller.md) e [ADR-0005](07-arquitetura/adr/0005-facade-baseada-em-command.md).
+
+```mermaid
+%%{init: {"themeVariables": {"fontSize": "16px"}}}%%
+
+classDiagram
+    direction TB
+    class Cli {
+        <<fronteira>>
+    }
+    class FacadeSingletonController {
+        -instancia$
+        +inicializar(tipo, registrador)$
+        +obterInstancia()$
+        +atualizarVaga(id, dados)
+        +desfazerUltimaAtualizacao()
+    }
+    class Invocador {
+        -ultimoDesfazivel: ComandoDesfazivel
+        +executar(comando)
+        +desfazerUltimo()
+    }
+    class Comando {
+        <<interface>>
+        +executar()
+    }
+    class ComandoDesfazivel {
+        <<interface>>
+        +desfazer()
+    }
+    class ComandoAtualizarVaga {
+        +executar()
+        +desfazer()
+    }
+    class OutrosComandos["Comandos da fachada (12)"] {
+        +executar()
+    }
+    class ControladorVagas
+    Cli ..> FacadeSingletonController : único ponto de acesso
+    FacadeSingletonController *-- Invocador
+    FacadeSingletonController ..> Comando : monta e entrega
+    Invocador ..> Comando : executa
+    Invocador o-- ComandoDesfazivel : último desfazível
+    Comando <|-- ComandoDesfazivel
+    Comando <|.. OutrosComandos
+    ComandoDesfazivel <|.. ComandoAtualizarVaga
+    ComandoAtualizarVaga ..> ControladorVagas : receptor
+    note for OutrosComandos "Os receptores dos outros comandos<br/>(cadastro, acessos e inscrições)<br/>ficam de fora para não poluir."
+
+    style Cli fill:#ffffff,stroke:#9e9e9e,color:#000
+    style FacadeSingletonController fill:#f0f4c3,stroke:#6a1b9a,stroke-width:4px,color:#000
     style Comando fill:#c5cae9,stroke:#283593,color:#000
     style ComandoDesfazivel fill:#c5cae9,stroke:#283593,color:#000
     style Invocador fill:#c5cae9,stroke:#283593,color:#000
     style OutrosComandos fill:#c5cae9,stroke:#283593,color:#000
     style ComandoAtualizarVaga fill:#c5cae9,stroke:#4e342e,stroke-width:4px,color:#000
+    style ControladorVagas fill:#ffffff,stroke:#9e9e9e,color:#000
+```
+
+##### Memento: desfazer a atualização de vaga
+
+A `Vaga` (originator) cria o `VagaMemento` com os campos editáveis antes de ser atualizada; o `ComandoAtualizarVaga` (caretaker, junto com o `Invocador`) guarda esse memento e o usa para restaurar a vaga no `desfazer()` — ver [ADR-0006](07-arquitetura/adr/0006-memento-desfazer-atualizacao-de-vaga.md).
+
+```mermaid
+%%{init: {"themeVariables": {"fontSize": "16px"}}}%%
+
+classDiagram
+    direction TB
+    class Vaga {
+        +data: string
+        +local: string
+        +quantidadeVagas: number
+        +habilidadesExigidas: string[]
+        +criarMemento()
+        +restaurar(memento)
+    }
+    class VagaMemento {
+        +data: string
+        +local: string
+        +quantidadeVagas: number
+        +habilidadesExigidas: string[]
+    }
+    class ComandoAtualizarVaga {
+        -anterior: VagaMemento
+        +executar()
+        +desfazer()
+    }
+    class Invocador {
+        -ultimoDesfazivel: ComandoDesfazivel
+        +desfazerUltimo()
+    }
+    class ControladorVagas {
+        +atualizarVaga(id, dados)
+        +restaurarVaga(id, memento)
+    }
+    Vaga ..> VagaMemento : cria e restaura
+    ComandoAtualizarVaga ..> VagaMemento : guarda o estado anterior
+    ComandoAtualizarVaga ..> ControladorVagas : atualiza e restaura
+    ControladorVagas ..> Vaga
+    Invocador ..> ComandoAtualizarVaga : desfaz o último
+    note for Vaga "Originator"
+    note for VagaMemento "Memento (imutável)"
+    note for ComandoAtualizarVaga "Caretaker (com o Invocador)"
+
     style Vaga fill:#d7ccc8,stroke:#4e342e,color:#000
     style VagaMemento fill:#d7ccc8,stroke:#4e342e,color:#000
+    style ComandoAtualizarVaga fill:#c5cae9,stroke:#4e342e,stroke-width:4px,color:#000
+    style Invocador fill:#c5cae9,stroke:#283593,color:#000
+    style ControladorVagas fill:#ffffff,stroke:#9e9e9e,color:#000
+```
+
+##### Relatórios e log: Template Method e Adapter
+
+O `RelatorioAcessos.gerar()` é o método template: calcula as estatísticas e chama `cabecalho`, `linha` e `rodape`, que as subclasses HTML e CSV implementam. O `AdaptadorRegistradorPino` adapta a biblioteca de log pino à interface `Registrador`, que é a que o negócio conhece — ver [ADR-0004](07-arquitetura/adr/0004-adapter-log.md).
+
+```mermaid
+%%{init: {"themeVariables": {"fontSize": "16px"}}}%%
+
+classDiagram
+    direction TB
+    class ControladorAcessos {
+        -agora: Relogio
+        +entrar(login, senha)
+        +gerarRelatorio(formato)
+    }
+    class RelatorioAcessos {
+        <<abstract>>
+        +gerar()
+        -calcularEstatisticas()
+        #cabecalho()*
+        #linha()*
+        #rodape()*
+    }
+    class RelatorioAcessosHTML
+    class RelatorioAcessosCSV
+    class Registrador {
+        <<interface>>
+        +registrar(nivel, msg, contexto)
+    }
+    class AdaptadorRegistradorPino {
+        -logger: Logger
+        +registrar(nivel, msg, contexto)
+    }
+    class PinoLogger["Logger (biblioteca pino)"]
+    ControladorAcessos ..> RelatorioAcessos : escolhe pelo formato
+    note for RelatorioAcessos "gerar() é o método template: calcula as<br/>estatísticas e chama os três passos abstratos"
+    RelatorioAcessos <|-- RelatorioAcessosHTML
+    RelatorioAcessos <|-- RelatorioAcessosCSV
+    ControladorAcessos ..> Registrador : registra os acessos
+    Registrador <|.. AdaptadorRegistradorPino
+    AdaptadorRegistradorPino ..> PinoLogger : adapta
+
+    style ControladorAcessos fill:#ffffff,stroke:#9e9e9e,color:#000
+    style RelatorioAcessos fill:#f8bbd0,stroke:#ad1457,color:#000
+    style RelatorioAcessosHTML fill:#f8bbd0,stroke:#ad1457,color:#000
+    style RelatorioAcessosCSV fill:#f8bbd0,stroke:#ad1457,color:#000
+    style Registrador fill:#fff59d,stroke:#f57f17,color:#000
+    style AdaptadorRegistradorPino fill:#fff59d,stroke:#f57f17,color:#000
+    style PinoLogger fill:#ffffff,stroke:#9e9e9e,color:#000
+```
+
+##### Inscrições: State e Observer
+
+O status da `Inscricao` é um objeto de estado (State): pendente, aprovada ou recusada, e cada estado decide quais transições aceita. Quando o `ControladorInscricoes` aprova uma inscrição, ele avisa os observadores (Observer); o `LembreteAcao` gera o lembrete do RF08 no log, e a fachada o registra na inicialização — ver [ADR-0007](07-arquitetura/adr/0007-state-inscricao.md) e [ADR-0008](07-arquitetura/adr/0008-observer-lembretes.md).
+
+```mermaid
+%%{init: {"themeVariables": {"fontSize": "16px"}}}%%
+
+classDiagram
+    direction TB
+    class ControladorInscricoes {
+        -observadores: lista
+        +adicionarObservador(observador)
+        +inscrever(voluntarioId, vagaId)
+        +aprovarInscricao(id)
+        +recusarInscricao(id)
+    }
+    class Inscricao {
+        +id: number
+        +voluntarioId: number
+        +vagaId: number
+        -estado: EstadoInscricao
+        +status: StatusInscricao
+        +aprovar() void
+        +recusar() void
+        +mudarEstado(estado) void
+    }
+    class EstadoInscricao {
+        <<abstract>>
+        +status: StatusInscricao
+        +aprovar(inscricao) void
+        +recusar(inscricao) void
+    }
+    class InscricaoPendente
+    class InscricaoAprovada
+    class InscricaoRecusada
+    class ObservadorInscricao {
+        <<interface>>
+        +inscricaoAprovada(inscricao, vaga)
+    }
+    class LembreteAcao {
+        -registrador: Registrador
+        +inscricaoAprovada(inscricao, vaga)
+    }
+    class Registrador {
+        <<interface>>
+        +registrar(nivel, msg, contexto)
+    }
+    class FacadeSingletonController
+    ControladorInscricoes ..> Inscricao : aprova e recusa
+    Inscricao o-- EstadoInscricao : estado atual
+    EstadoInscricao <|-- InscricaoPendente
+    EstadoInscricao <|-- InscricaoAprovada
+    EstadoInscricao <|-- InscricaoRecusada
+    ControladorInscricoes o-- ObservadorInscricao : notifica ao aprovar
+    ObservadorInscricao <|.. LembreteAcao
+    LembreteAcao ..> Registrador : lembrete no log (RF08)
+    FacadeSingletonController ..> LembreteAcao : registra na inicialização
+
+    style ControladorInscricoes fill:#ffccbc,stroke:#bf360c,color:#000
     style Inscricao fill:#c8e6c9,stroke:#2e7d32,color:#000
     style EstadoInscricao fill:#c8e6c9,stroke:#2e7d32,color:#000
     style InscricaoPendente fill:#c8e6c9,stroke:#2e7d32,color:#000
     style InscricaoAprovada fill:#c8e6c9,stroke:#2e7d32,color:#000
     style InscricaoRecusada fill:#c8e6c9,stroke:#2e7d32,color:#000
-    style ControladorInscricoes fill:#ffccbc,stroke:#bf360c,color:#000
     style ObservadorInscricao fill:#ffccbc,stroke:#bf360c,color:#000
     style LembreteAcao fill:#ffccbc,stroke:#bf360c,color:#000
-    style EstrategiaMatch fill:#eeeeee,stroke:#616161,stroke-dasharray:6 4,color:#000
-    style Usuario fill:#ffffff,stroke:#9e9e9e,color:#000
-    style Ong fill:#ffffff,stroke:#9e9e9e,color:#000
-    style Voluntario fill:#ffffff,stroke:#9e9e9e,color:#000
-    style Acesso fill:#ffffff,stroke:#9e9e9e,color:#000
-    style ControladorCadastro fill:#ffffff,stroke:#9e9e9e,color:#000
-    style ControladorListagem fill:#ffffff,stroke:#9e9e9e,color:#000
-    style ControladorVagas fill:#ffffff,stroke:#9e9e9e,color:#000
-    style ControladorAcessos fill:#ffffff,stroke:#9e9e9e,color:#000
-    style Cli fill:#ffffff,stroke:#9e9e9e,color:#000
+    style Registrador fill:#fff59d,stroke:#f57f17,color:#000
+    style FacadeSingletonController fill:#f0f4c3,stroke:#6a1b9a,stroke-width:4px,color:#000
 ```
+
+##### Strategy (previsto): Match de vagas
+
+Ainda **não implementado** (RF04). A `EstrategiaMatch` vai receber o perfil do `Voluntario` e as `Vaga`s e devolver as sugestões, com um critério por classe concreta (habilidades, disponibilidade e localização). Por isso aparece tracejado e cinza; quando a implementação entrar, os nomes das estratégias concretas substituem o texto «a definir».
+
+```mermaid
+%%{init: {"themeVariables": {"fontSize": "16px"}}}%%
+
+classDiagram
+    direction LR
+    class EstrategiaMatch["EstrategiaMatch (previsto)"] {
+        <<interface>>
+        +sugerir(voluntario, vagas)
+    }
+    class EstrategiasConcretas["Estratégias concretas (a definir)"]
+    class Voluntario {
+        +habilidades: string[]
+        +disponibilidade: string
+        +localizacao: string
+    }
+    class Vaga {
+        +local: string
+        +habilidadesExigidas: string[]
+    }
+    EstrategiaMatch <|.. EstrategiasConcretas
+    EstrategiaMatch ..> Voluntario : perfil
+    EstrategiaMatch ..> Vaga : compatibilidade
+    note for EstrategiasConcretas "Um critério por classe:<br/>habilidades, disponibilidade e localização."
+
+    style EstrategiaMatch fill:#eeeeee,stroke:#616161,stroke-dasharray:6 4,color:#000
+    style EstrategiasConcretas fill:#eeeeee,stroke:#616161,stroke-dasharray:6 4,color:#000
+    style Voluntario fill:#ffffff,stroke:#9e9e9e,color:#000
+    style Vaga fill:#d7ccc8,stroke:#4e342e,color:#000
+```
+
 
 ### Exceções
 
@@ -462,7 +595,7 @@ classDiagram
     ControladorInscricoes ..> EntidadeNaoEncontradaError : lança
 ```
 
-`criarFabricaRepositorios(tipo)` (uma função, que aparece no diagrama com o estereótipo «função») escolhe a fábrica concreta no início da execução — ver [ADR-0003](07-arquitetura/adr/0003-repository-abstract-factory.md). `FacadeSingletonController` concentra o acesso aos cinco controladores atrás de uma única instância compartilhada — ver [ADR-0002](07-arquitetura/adr/0002-facade-singleton-controller.md). Na Sprint 5, as operações que alteram estado passam por comandos executados pelo `Invocador` — ver [ADR-0005](07-arquitetura/adr/0005-facade-baseada-em-command.md) — e a atualização de vaga guarda um `VagaMemento` para ser desfeita — ver [ADR-0006](07-arquitetura/adr/0006-memento-desfazer-atualizacao-de-vaga.md). Na Sprint 6, o status de cada inscrição é um objeto de estado — ver [ADR-0007](07-arquitetura/adr/0007-state-inscricao.md) — e a aprovação avisa os observadores, como o `LembreteAcao`, que gera o lembrete do RF08 no log — ver [ADR-0008](07-arquitetura/adr/0008-observer-lembretes.md). As consultas da fachada chamam o controlador direto e, para não poluir, não aparecem no diagrama. A leitura e gravação dos arquivos binários fica em `infra/arquivoBinario.ts`, compartilhado pelos quatro repositórios em arquivo. O log vai para `ponte.log` pelo `AdaptadorRegistradorPino` — ver [ADR-0004](07-arquitetura/adr/0004-adapter-log.md).
+`FacadeSingletonController` concentra o acesso aos cinco controladores atrás de uma única instância compartilhada — ver [ADR-0002](07-arquitetura/adr/0002-facade-singleton-controller.md). Na Sprint 5, as operações que alteram estado passam por comandos executados pelo `Invocador` — ver [ADR-0005](07-arquitetura/adr/0005-facade-baseada-em-command.md) — e a atualização de vaga guarda um `VagaMemento` para ser desfeita — ver [ADR-0006](07-arquitetura/adr/0006-memento-desfazer-atualizacao-de-vaga.md). Na Sprint 6, o status de cada inscrição é um objeto de estado — ver [ADR-0007](07-arquitetura/adr/0007-state-inscricao.md) — e a aprovação avisa os observadores, como o `LembreteAcao`, que gera o lembrete do RF08 no log — ver [ADR-0008](07-arquitetura/adr/0008-observer-lembretes.md). As consultas da fachada chamam o controlador direto e, para não poluir, não aparecem nos diagramas. A leitura e gravação dos arquivos binários fica em `infra/arquivoBinario.ts`, compartilhado pelos quatro repositórios em arquivo. O log vai para `ponte.log` pelo `AdaptadorRegistradorPino` — ver [ADR-0004](07-arquitetura/adr/0004-adapter-log.md).
 
 ## 3. Padrões de projeto utilizados
 
