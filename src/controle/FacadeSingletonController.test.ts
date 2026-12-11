@@ -165,6 +165,17 @@ describe('FacadeSingletonController', () => {
     expect(facade.listarInscricoes(vaga.id!).map((i) => i.status)).toEqual(['aprovada']);
   });
 
+  it('deve_sugerir_so_a_vaga_compativel_atraves_da_fachada', () => {
+    const facade = FacadeSingletonController.obterInstancia();
+    const ong = facade.cadastrarONG('Amigos do Bairro', 'amigos', SENHA_VALIDA, 'Saúde', 'Ações de saúde.');
+    const voluntario = facade.cadastrarVoluntario('Rafael', 'rafael', SENHA_VALIDA, ['enfermagem'], 'segunda a sexta', 'João Pessoa/PB');
+    const compativel = facade.publicarVaga(ong.id!, '2026-12-21', 'Centro, João Pessoa', 5, ['enfermagem']);
+    facade.publicarVaga(ong.id!, '2026-12-21', 'Oficina, João Pessoa', 5, ['carpintaria']);
+
+    expect(facade.sugerirVagas(voluntario.id!).map((v) => v.id)).toEqual([compativel.id]);
+    expect(facade.buscarVagas({ habilidade: 'carpintaria' })).toHaveLength(1);
+  });
+
   it('deve_gerar_o_lembrete_no_log_ao_aprovar_uma_inscricao', () => {
     const mensagens: string[] = [];
     const registrador: Registrador = { registrar: (_nivel, mensagem) => mensagens.push(mensagem), fechar: () => {} };
