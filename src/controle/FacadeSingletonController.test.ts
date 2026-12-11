@@ -153,6 +153,42 @@ describe('FacadeSingletonController', () => {
 
     expect(facade.gerarRelatorioAcessos('csv')).toMatch(/^Rafael,rafael,Voluntário,2,/m);
   });
+  it('deve_inscrever_listar_e_aprovar_atraves_da_fachada', () => {
+    const facade = FacadeSingletonController.obterInstancia();
+    const ong = facade.cadastrarONG('Amigos do Bairro', 'amigos', SENHA_VALIDA, 'Saúde', 'Ações de saúde.');
+    const voluntario = facade.cadastrarVoluntario('Rafael', 'rafael', SENHA_VALIDA, ['enfermagem'], 'manhãs', 'João Pessoa/PB');
+    const vaga = facade.publicarVaga(ong.id!, '2026-12-20', 'Centro Comunitário', 5, ['enfermagem']);
+
+    const inscricao = facade.inscrever(voluntario.id!, vaga.id!);
+    facade.aprovarInscricao(inscricao.id!);
+
+    expect(facade.listarInscricoes(vaga.id!).map((i) => i.status)).toEqual(['aprovada']);
+  });
+
+  it('deve_sugerir_so_a_vaga_compativel_atraves_da_fachada', () => {
+    const facade = FacadeSingletonController.obterInstancia();
+    const ong = facade.cadastrarONG('Amigos do Bairro', 'amigos', SENHA_VALIDA, 'Saúde', 'Ações de saúde.');
+    const voluntario = facade.cadastrarVoluntario('Rafael', 'rafael', SENHA_VALIDA, ['enfermagem'], 'segunda a sexta', 'João Pessoa/PB');
+    const compativel = facade.publicarVaga(ong.id!, '2026-12-21', 'Centro, João Pessoa', 5, ['enfermagem']);
+    facade.publicarVaga(ong.id!, '2026-12-21', 'Oficina, João Pessoa', 5, ['carpintaria']);
+
+    expect(facade.sugerirVagas(voluntario.id!).map((v) => v.id)).toEqual([compativel.id]);
+    expect(facade.buscarVagas({ habilidade: 'carpintaria' })).toHaveLength(1);
+  });
+
+  it('deve_gerar_o_lembrete_no_log_ao_aprovar_uma_inscricao', () => {
+    const mensagens: string[] = [];
+    const registrador: Registrador = { registrar: (_nivel, mensagem) => mensagens.push(mensagem), fechar: () => {} };
+    const facade = FacadeSingletonController.inicializar('ram', registrador);
+    const ong = facade.cadastrarONG('Amigos do Bairro', 'amigos', SENHA_VALIDA, 'Saúde', 'Ações de saúde.');
+    const voluntario = facade.cadastrarVoluntario('Rafael', 'rafael', SENHA_VALIDA, ['enfermagem'], 'manhãs', 'João Pessoa/PB');
+    const vaga = facade.publicarVaga(ong.id!, '2026-12-20', 'Centro Comunitário', 5, ['enfermagem']);
+
+    facade.aprovarInscricao(facade.inscrever(voluntario.id!, vaga.id!).id!);
+
+    expect(mensagens).toContain('Lembrete de ação enviado ao voluntário');
+  });
+
   describe('desfazer a última atualização de vaga (Command + Memento)', () => {
     const publicar = (facade: FacadeSingletonController) => {
       const ong = facade.cadastrarONG('Casa Amiga', 'casaamiga', SENHA_VALIDA, 'Educação', 'Reforço escolar');

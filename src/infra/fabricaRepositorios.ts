@@ -1,6 +1,8 @@
 import { FabricaRepositorios } from '../entidades/FabricaRepositorios.js';
 import { RepositorioAcessosArquivo } from './RepositorioAcessosArquivo.js';
 import { RepositorioAcessosRAM } from './RepositorioAcessosRAM.js';
+import { RepositorioInscricoesArquivo } from './RepositorioInscricoesArquivo.js';
+import { RepositorioInscricoesRAM } from './RepositorioInscricoesRAM.js';
 import { RepositorioUsuariosArquivo } from './RepositorioUsuariosArquivo.js';
 import { RepositorioUsuariosRAM } from './RepositorioUsuariosRAM.js';
 import { RepositorioVagasArquivo } from './RepositorioVagasArquivo.js';
@@ -21,18 +23,24 @@ export class FabricaRepositoriosRAM implements FabricaRepositorios {
   criarRepositorioAcessos() {
     return new RepositorioAcessosRAM();
   }
+
+  criarRepositorioInscricoes() {
+    return new RepositorioInscricoesRAM();
+  }
 }
 
 export interface CaminhosArquivos {
   usuarios: string;
   vagas: string;
   acessos: string;
+  inscricoes: string;
 }
 
 const caminhosPadrao = (): CaminhosArquivos => ({
   usuarios: process.env.PONTE_ARQUIVO_USUARIOS ?? 'usuarios.bin',
   vagas: process.env.PONTE_ARQUIVO_VAGAS ?? 'vagas.bin',
   acessos: process.env.PONTE_ARQUIVO_ACESSOS ?? 'acessos.bin',
+  inscricoes: process.env.PONTE_ARQUIVO_INSCRICOES ?? 'inscricoes.bin',
 });
 
 /** Fábrica concreta da família em arquivo binário, um arquivo por entidade. */
@@ -50,6 +58,10 @@ export class FabricaRepositoriosArquivo implements FabricaRepositorios {
   criarRepositorioAcessos() {
     return new RepositorioAcessosArquivo(this.caminhos.acessos);
   }
+
+  criarRepositorioInscricoes() {
+    return new RepositorioInscricoesArquivo(this.caminhos.inscricoes);
+  }
 }
 
 const tipoPadrao = (): TipoPersistencia =>
@@ -62,7 +74,8 @@ function tipoDesconhecido(tipo: never): never {
 /**
  * Seleciona, no início da execução, qual fábrica concreta usar. Por padrão usa RAM;
  * defina PONTE_PERSISTENCIA=arquivo (e, opcionalmente, PONTE_ARQUIVO_USUARIOS,
- * PONTE_ARQUIVO_VAGAS e PONTE_ARQUIVO_ACESSOS) para persistir em arquivos binários locais.
+ * PONTE_ARQUIVO_VAGAS, PONTE_ARQUIVO_ACESSOS e PONTE_ARQUIVO_INSCRICOES) para persistir
+ * em arquivos binários locais.
  */
 export function criarFabricaRepositorios(tipo: TipoPersistencia = tipoPadrao()): FabricaRepositorios {
   switch (tipo) {

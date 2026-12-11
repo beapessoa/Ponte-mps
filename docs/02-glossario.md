@@ -4,6 +4,7 @@
 
 | Termo | Definição | Sinônimos a evitar | Exemplo |
 |---|---|---|---|
+| **Acesso** | Entrada bem-sucedida de um usuário no sistema (login e senha corretos), registrada com o usuário e a data e hora. | sessão, login (como evento) | Rafael entrou às 09:00 |
 | **Ação (Vaga)** | Oportunidade de voluntariado publicada por uma ONG, contendo data, local, número de vagas e habilidades exigidas. "Ação" e "vaga" são usados de forma intercambiável neste documento; evite outros termos. | oportunidade, evento | "Mutirão de vacinação", publicado pela ONG Amigos do Bairro |
 | **Avaliação mútua** | Avaliação recíproca realizada por ONG e voluntário após a realização de uma ação, compondo um histórico de confiança. | feedback, review | — |
 | **Certificado digital** | Comprovante de horas emitido ao voluntário após a ONG confirmar sua participação efetiva em uma ação. | declaração, atestado | — |
@@ -18,6 +19,7 @@
 | **Matriz CSD** | Técnica de organização e validação de hipóteses em Certezas, Suposições e Dúvidas. | — | — |
 | **ONG** | Organização não governamental cadastrada na plataforma, operada por uma coordenadora responsável por publicar ações, gerenciar inscrições e avaliar voluntários. | organização, instituição | Amigos do Bairro |
 | **Persona** | Personagem fictício que sintetiza as características de um grupo real de usuários, usado para guiar o levantamento de requisitos. | perfil de usuário | Marta, João, Rafael |
+| **Relatório de acessos** | Estatística de acessos dos usuários (quantidade e último acesso por usuário, e total), gerada em HTML ou CSV. | log de acessos | `relatorio-acessos.csv` |
 | **Requisito funcional (RF)** | Funcionalidade ou serviço que o sistema deve oferecer. | história de usuário, US | RF01 — Cadastro de ONG |
 | **Requisito não funcional (RNF)** | Restrição ou atributo de qualidade do sistema (usabilidade, desempenho, segurança etc.). | requisito de qualidade | NF-SEG-01 — Privacidade e Proteção de Dados |
 | **Stakeholder** | Parte interessada no sistema (ONGs, voluntários e equipe de desenvolvimento) cujas necessidades influenciam os requisitos. | interessado, parte envolvida | — |

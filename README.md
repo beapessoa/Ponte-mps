@@ -55,4 +55,4 @@ npm run typecheck
 npm start       # compila e abre a CLI; pergunta se os usuários ficam em RAM ou em arquivo binário
 ```
 
-No modo arquivo, os usuários são gravados em `usuarios.bin` e as vagas em `vagas.bin` (altere com `PONTE_ARQUIVO_USUARIOS=<caminho>` e `PONTE_ARQUIVO_VAGAS=<caminho>`).
+No modo arquivo, os usuários são gravados em `usuarios.bin`, as vagas em `vagas.bin` e as inscrições em `inscricoes.bin` (altere com `PONTE_ARQUIVO_USUARIOS=<caminho>`, `PONTE_ARQUIVO_VAGAS=<caminho>` e `PONTE_ARQUIVO_INSCRICOES=<caminho>`).

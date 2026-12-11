@@ -18,8 +18,8 @@ Até a Sprint 3 o sistema tinha Repository para Usuário e Vaga, escolhido por d
 ## Decisions
 
 - **`Acesso` é uma entidade com repositório próprio**, só com `adicionar` e `listarTodos`: o histórico de acessos não é editado nem apagado.
-- **Abstract Factory `FabricaRepositorios`** (porta em `entidades`) com `FabricaRepositoriosRAM` e `FabricaRepositoriosArquivo` (em `infra`). `criarFabricaRepositorios(tipo)` escolhe a fábrica. Com três entidades, as funções soltas permitiam misturar mecanismos; a família garante a coerência. Ver [ADR-0003](../../../docs/07-arquitetura/adr/0003-repository-abstract-factory.md).
-- **Adapter `AdaptadorRegistradorPino`** faz a biblioteca pino atender à porta `Registrador`. O log vai para `ponte.log`, não para o terminal, para não poluir a CLI. Ver [ADR-0004](../../../docs/07-arquitetura/adr/0004-adapter-log.md).
+- **Abstract Factory `FabricaRepositorios`** (porta em `entidades`) com `FabricaRepositoriosRAM` e `FabricaRepositoriosArquivo` (em `infra`). `criarFabricaRepositorios(tipo)` escolhe a fábrica. Com três entidades, as funções soltas permitiam misturar mecanismos; a família garante a coerência. Ver [ADR-0003](../../../../docs/07-arquitetura/adr/0003-repository-abstract-factory.md).
+- **Adapter `AdaptadorRegistradorPino`** faz a biblioteca pino atender à porta `Registrador`. O log vai para `ponte.log`, não para o terminal, para não poluir a CLI. Ver [ADR-0004](../../../../docs/07-arquitetura/adr/0004-adapter-log.md).
 - **Template Method em `RelatorioAcessos.gerar()`**, na camada de controle (negócio). Calcular, ordenar e montar as partes é fixo na classe base; `RelatorioAcessosHTML` e `RelatorioAcessosCSV` só implementam `cabecalho`, `linha` e `rodape`. CSV no lugar de PDF: dá para abrir numa planilha e não exige outra dependência.
 - **Relógio injetável** em `ControladorAcessos` (`agora`), para os testes terem data fixa.
 

@@ -7,8 +7,8 @@ O sistema sugere automaticamente vagas compatíveis com o perfil do voluntário 
 | **Ator** | Voluntário |
 | **Prioridade** | Essencial |
 | **Requisitos** | RF04, NF-USA-02, NF-DES-01 |
-| **Interfaces** | — (pendente, UI ainda não definida) |
-| **Status** | Não implementado |
+| **Interfaces** | CLI, opções 17 (sugestões) e 18 (busca manual); tela web pendente |
+| **Status** | Implementado na Sprint 6 (Strategy, [ADR-0009](../07-arquitetura/adr/0009-strategy-match.md)) |
 
 **Entradas e pré-condições**
 - O voluntário possui cadastro ativo (UC02); existem vagas publicadas.

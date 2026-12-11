@@ -10,6 +10,8 @@ import {
 } from './fabricaRepositorios.js';
 import { RepositorioAcessosArquivo } from './RepositorioAcessosArquivo.js';
 import { RepositorioAcessosRAM } from './RepositorioAcessosRAM.js';
+import { RepositorioInscricoesArquivo } from './RepositorioInscricoesArquivo.js';
+import { RepositorioInscricoesRAM } from './RepositorioInscricoesRAM.js';
 import { RepositorioUsuariosArquivo } from './RepositorioUsuariosArquivo.js';
 import { RepositorioUsuariosRAM } from './RepositorioUsuariosRAM.js';
 import { RepositorioVagasArquivo } from './RepositorioVagasArquivo.js';
@@ -36,6 +38,7 @@ describe('FabricaRepositoriosRAM', () => {
     expect(fabrica.criarRepositorioUsuarios()).toBeInstanceOf(RepositorioUsuariosRAM);
     expect(fabrica.criarRepositorioVagas()).toBeInstanceOf(RepositorioVagasRAM);
     expect(fabrica.criarRepositorioAcessos()).toBeInstanceOf(RepositorioAcessosRAM);
+    expect(fabrica.criarRepositorioInscricoes()).toBeInstanceOf(RepositorioInscricoesRAM);
   });
 });
 
@@ -55,10 +58,12 @@ describe('FabricaRepositoriosArquivo', () => {
       usuarios: join(diretorio, 'usuarios.bin'),
       vagas: join(diretorio, 'vagas.bin'),
       acessos: join(diretorio, 'acessos.bin'),
+      inscricoes: join(diretorio, 'inscricoes.bin'),
     });
 
     expect(fabrica.criarRepositorioUsuarios()).toBeInstanceOf(RepositorioUsuariosArquivo);
     expect(fabrica.criarRepositorioVagas()).toBeInstanceOf(RepositorioVagasArquivo);
     expect(fabrica.criarRepositorioAcessos()).toBeInstanceOf(RepositorioAcessosArquivo);
+    expect(fabrica.criarRepositorioInscricoes()).toBeInstanceOf(RepositorioInscricoesArquivo);
   });
 });

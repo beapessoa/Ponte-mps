@@ -9,7 +9,7 @@ Permite que a ONG visualize os inscritos em suas vagas e aprove ou recuse cada i
 | **Prioridade** | Importante |
 | **Requisitos** | RF06, RF08, NF-USA-01, NF-CON-01 |
 | **Interfaces** | — (pendente, UI ainda não definida) |
-| **Status** | Não implementado |
+| **Status** | Implementado na Sprint 6 pela CLI, com a notificação ao voluntário (passo 4) registrada no log pelo observador `LembreteAcao` (sem e-mail real, ver ADR-0008) e sem a lista de espera (FA1) |
 
 **Entradas e pré-condições**
 - Existem inscrições pendentes em vagas publicadas pela ONG (UC05).

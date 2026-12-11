@@ -24,4 +24,4 @@ A Sprint 5 pede desfazer a última atualização da entidade principal. No Ponte
 
 - Novas classes `Comando`, `ComandoDesfazivel`, `Invocador`, dez comandos da fachada (`ComandosFachada.ts`), `VagaMemento` e `NadaParaDesfazerError`.
 - `Vaga` ganha `criarMemento()` e `restaurar()`; `ControladorVagas` ganha `restaurarVaga()`.
-- `FacadeSingletonController` passa a delegar ao `Invocador` e ganha `desfazerUltimaAtualizacaoDeVaga()`. Ver [ADR-0005](../../../docs/07-arquitetura/adr/0005-facade-baseada-em-command.md) e [ADR-0006](../../../docs/07-arquitetura/adr/0006-memento-desfazer-atualizacao-de-vaga.md).
+- `FacadeSingletonController` passa a delegar ao `Invocador` e ganha `desfazerUltimaAtualizacaoDeVaga()`. Ver [ADR-0005](../../../../docs/07-arquitetura/adr/0005-facade-baseada-em-command.md) e [ADR-0006](../../../../docs/07-arquitetura/adr/0006-memento-desfazer-atualizacao-de-vaga.md).
