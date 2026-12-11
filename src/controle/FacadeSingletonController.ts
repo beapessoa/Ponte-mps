@@ -13,6 +13,7 @@ import { ControladorInscricoes } from './ControladorInscricoes.js';
 import { ControladorListagem } from './ControladorListagem.js';
 import { ControladorVagas } from './ControladorVagas.js';
 import { Invocador } from './comandos/Comando.js';
+import { LembreteAcao } from './observadores/LembreteAcao.js';
 import {
   ComandoAprovarInscricao,
   ComandoAtualizarONG,
@@ -59,6 +60,7 @@ export class FacadeSingletonController {
     this.controladorVagas = new ControladorVagas(repositorioVagas, repositorioUsuarios, repositorioInscricoes);
     this.controladorAcessos = new ControladorAcessos(repositorioUsuarios, repositorioAcessos, registrador);
     this.controladorInscricoes = new ControladorInscricoes(repositorioInscricoes, repositorioVagas, repositorioUsuarios);
+    this.controladorInscricoes.adicionarObservador(new LembreteAcao(registrador));
   }
 
   /**

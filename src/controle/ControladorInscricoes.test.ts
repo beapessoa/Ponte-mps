@@ -1,6 +1,8 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { EntidadeNaoEncontradaError } from '../entidades/erros/EntidadeNaoEncontradaError.js';
 import { InscricaoDuplicadaError, TransicaoInvalidaError, VagaLotadaError } from '../entidades/erros/ErroDeInscricao.js';
+import { Inscricao } from '../entidades/Inscricao.js';
+import { ObservadorInscricao } from '../entidades/ObservadorInscricao.js';
 import { Ong } from '../entidades/Ong.js';
 import { Vaga } from '../entidades/Vaga.js';
 import { Voluntario } from '../entidades/Voluntario.js';
@@ -12,6 +14,13 @@ import { ControladorInscricoes } from './ControladorInscricoes.js';
 import { ControladorVagas } from './ControladorVagas.js';
 
 const SENHA_VALIDA = 'Abcdef@1';
+
+class ObservadorEspiao implements ObservadorInscricao {
+  readonly avisos: { inscricao: Inscricao; vaga: Vaga }[] = [];
+  inscricaoAprovada(inscricao: Inscricao, vaga: Vaga): void {
+    this.avisos.push({ inscricao, vaga });
+  }
+}
 
 describe('ControladorInscricoes', () => {
   let controlador: ControladorInscricoes;
@@ -99,5 +108,27 @@ describe('ControladorInscricoes', () => {
     controladorVagas.removerVaga(vagaId);
 
     expect(inscricoes.listarPorVaga(vagaId)).toEqual([]);
+  });
+  it('deve_notificar_os_observadores_quando_a_inscricao_e_aprovada', () => {
+    const observador = new ObservadorEspiao();
+    controlador.adicionarObservador(observador);
+    const inscricao = controlador.inscrever(rafael, vagaId);
+
+    controlador.aprovarInscricao(inscricao.id!);
+
+    expect(observador.avisos).toHaveLength(1);
+    expect(observador.avisos[0].inscricao.status).toBe('aprovada');
+    expect(observador.avisos[0].vaga.id).toBe(vagaId);
+  });
+
+  it('nao_deve_notificar_os_observadores_ao_recusar_ou_quando_a_aprovacao_falha', () => {
+    const observador = new ObservadorEspiao();
+    controlador.adicionarObservador(observador);
+    const recusada = controlador.inscrever(rafael, vagaId);
+
+    controlador.recusarInscricao(recusada.id!);
+    expect(() => controlador.aprovarInscricao(recusada.id!)).toThrow(TransicaoInvalidaError);
+
+    expect(observador.avisos).toEqual([]);
   });
 });

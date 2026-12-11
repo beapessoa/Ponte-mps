@@ -37,7 +37,7 @@ O sistema DEVE enviar notificações ao voluntário aprovado sobre a ação (dat
 **Regra de negócio:** lembretes automáticos só são enviados a voluntários cuja inscrição na ação foi aprovada (RN08).
 **Prioridade:** Importante
 **Casos de uso:** UC06
-**Status:** Não implementado
+**Status:** Parcial na Sprint 6 — ao aprovar a inscrição, `ControladorInscricoes.aprovarInscricao()` notifica o observador `LembreteAcao`, que registra o lembrete (data e local) no log (`ponte.log`); envio por e-mail ainda não implementado
 
 #### Scenario: Lembrete só para aprovados
 - **GIVEN** uma ação com um voluntário aprovado e outro com inscrição pendente
