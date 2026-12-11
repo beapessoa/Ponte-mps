@@ -1,6 +1,6 @@
 {
   "name": "ponte",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "description": "Ponte — conectando quem quer ajudar a quem precisa de ajuda.",
   "type": "module",
   "private": true,
