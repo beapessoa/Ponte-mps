@@ -179,7 +179,7 @@ Para trocar o arquivo binário pelo banco basta escrever um novo adaptador em `i
 | NF-USA-01 — Publicar vaga em ≤ 2 min | Formulário de publicação só com os 4 campos obrigatórios. O publicador vem da sessão, não é digitado. A validação acontece no controle e devolve mensagens sem jargão | TL02, `validarCampos` em `controle/ControladorVagas.ts` | Regras atendidas; teste com usuárias pendente (depende da tela web) |
 | NF-USA-02 — Responsivo 320–1920 px | Layout de uma coluna abaixo de 600 px e alvos de toque ≥ 44 px, já previstos nos wireframes | [`06-interface`](../06-interface/README.md), contêiner web | Planejado |
 | NF-SEG-01 — LGPD | Consentimento opt-in no cadastro (TL01) e remoção de conta (UC12), que já apaga o registro do repositório. Exportação de dados e registro da finalidade ficam na camada de controle | TL01, `ControladorCadastro.removerUsuario` | Parcial: remoção implementada; consentimento e exportação planejados |
-| NF-DES-01 — Lista/Match em ≤ 3 s | Busca feita no repositório, que no alvo será um banco com índice por data e habilidade, em vez de filtrar a lista inteira na memória | `infra/` (adaptador de banco, alvo) | Planejado (Match ainda não implementado) |
+| NF-DES-01 — Lista/Match em ≤ 3 s | Busca feita no repositório, que no alvo será um banco com índice por data e habilidade, em vez de filtrar a lista inteira na memória | `infra/` (adaptador de banco, alvo) | Planejado (o Match atual filtra a lista em memória) |
 | NF-CON-01 — Integridade de inscrição/avaliação | As transições de status da inscrição ficam nos objetos de estado (State) e o limite de posições (RN06) é conferido no `ControladorInscricoes` com `Vaga.estaLotada()`, nunca na fronteira, para valer em qualquer interface | `entidades/EstadoInscricao.ts`, `controle/ControladorInscricoes.ts`, [ADR-0007](adr/0007-state-inscricao.md) | Atendido para inscrições; avaliações planejadas |
 
 ## Decisões registradas (ADRs)
@@ -192,3 +192,4 @@ Para trocar o arquivo binário pelo banco basta escrever um novo adaptador em `i
 - [ADR-0006 — Memento para desfazer a atualização de vaga](adr/0006-memento-desfazer-atualizacao-de-vaga.md)
 - [ADR-0007 — State para o ciclo de vida da inscrição](adr/0007-state-inscricao.md)
 - [ADR-0008 — Observer para o lembrete de inscrição aprovada](adr/0008-observer-lembretes.md)
+- [ADR-0009 — Strategy para o critério de compatibilidade do Match](adr/0009-strategy-match.md)

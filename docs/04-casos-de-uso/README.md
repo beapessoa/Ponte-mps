@@ -69,7 +69,7 @@ Os três casos de uso mais relevantes, descritos em detalhe (fluxo principal, fl
 | UC01 Cadastrar ONG | ONG | RF01, NF-USA-01, NF-SEG-01 | Implementado (Sprint 1) | [UC01](UC01-cadastrar-ong.md) |
 | UC02 Cadastrar Voluntário | Voluntário | RF02, NF-USA-02, NF-SEG-01 | Implementado (Sprint 1) | [UC02](UC02-cadastrar-voluntario.md) |
 | UC03 Publicar Vaga | ONG | RF03, NF-USA-01 | Implementado (Sprint 3) | [UC03](UC03-publicar-vaga.md) |
-| UC04 Buscar/Receber Sugestão (Match) | Voluntário | RF04, NF-USA-02, NF-DES-01 | Não implementado | [UC04](UC04-buscar-match.md) |
+| UC04 Buscar/Receber Sugestão (Match) | Voluntário | RF04, NF-USA-02, NF-DES-01 | Implementado na Sprint 6 | [UC04](UC04-buscar-match.md) |
 | UC05 Inscrever-se em Vaga | Voluntário | RF05, NF-USA-02, NF-CON-01 | Implementado (Sprint 6) | [UC05](UC05-inscrever-se-em-vaga.md) |
 | UC06 Gerenciar Inscrições | ONG | RF06, RF08, NF-USA-01, NF-CON-01 | Parcial (Sprint 6): lembrete só no log, sem e-mail | [UC06](UC06-gerenciar-inscricoes.md) |
 | UC07 Avaliar Mutuamente | ONG, Voluntário | RF07, RF09, RF10, NF-SEG-01, NF-CON-01 | Não implementado | [UC07](UC07-avaliar-mutuamente.md) |
