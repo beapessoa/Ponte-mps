@@ -44,7 +44,7 @@ export class ControladorMatch {
         (!filtros.data || vaga.data === filtros.data) &&
         (!filtros.local || normalizar(vaga.local).includes(normalizar(filtros.local))) &&
         (!filtros.habilidade ||
-          vaga.habilidadesExigidas.some((exigida) => normalizar(exigida) === normalizar(filtros.habilidade!))),
+          vaga.habilidadesExigidas.some((exigida) => normalizar(exigida).includes(normalizar(filtros.habilidade!)))),
     );
   }
 
