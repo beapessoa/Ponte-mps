@@ -95,5 +95,5 @@ Para guiar o levantamento de requisitos, a equipe definiu três personas que sin
 - **Mobile-first:** assume-se que o voluntário utilizará preferencialmente o celular; a experiência deve ser responsiva e fluida nesse contexto.
 - **Acessibilidade cognitiva:** assume-se que parte das ONGs tem baixa familiaridade com plataformas digitais; a interface de gestão deve ser simples e sem jargões técnicos.
 - **Plataforma tecnológica:** o sistema está sendo desenvolvido em TypeScript/Node.js, com organização em camadas (fronteira, controle e entidade).
-- **Persistência da fase atual:** na sprint inicial a persistência é feita em memória (RAM), sem banco de dados; a substituição por uma persistência durável está prevista para iterações futuras, sem alterar os contratos públicos dos controladores.
+- **Persistência:** a persistência pode ser em memória (RAM) ou em arquivo binário, escolhida no início da execução, sem banco de dados e sem alterar os contratos públicos dos controladores.
 - **Dependência de conectividade:** o uso pleno da plataforma pressupõe acesso à internet por parte de ONGs e voluntários.

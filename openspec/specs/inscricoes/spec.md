@@ -1,7 +1,7 @@
 # inscricoes Specification
 
 ## Purpose
-Inscrição do voluntário em uma ação e gestão das inscrições pela ONG (aprovação/recusa), incluindo os lembretes decorrentes da aprovação. Inscrição, aprovação e recusa implementadas na Sprint 6; lembretes ainda não.
+Inscrição do voluntário em uma ação e gestão das inscrições pela ONG (aprovação/recusa), incluindo os lembretes decorrentes da aprovação. Inscrição, aprovação e recusa implementadas na Sprint 6; ao aprovar a inscrição, o lembrete é registrado no log, e o envio por e-mail ainda não.
 
 ## Requirements
 
