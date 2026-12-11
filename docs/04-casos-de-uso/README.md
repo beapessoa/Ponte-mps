@@ -1,6 +1,6 @@
 # Casos de uso
 
-> Diagrama com **todos** os casos de uso do sistema e descrição detalhada de cada um. UC01, UC02, UC08 (Sprint 1/2, Gerenciamento de Usuários) e UC03, UC09–UC12 (Sprint 3, CRUD de Vaga e de Usuário) UC13–UC14 (Sprint 4, acessos) UC15 (Sprint 5, desfazer atualização de vaga) e UC05–UC06 (Sprint 6, inscrições, com o lembrete do RF08 registrado no log) estão implementados — os demais são especificados para orientar o desenvolvimento das próximas sprints (ver [`docs/00-entregas.md`](../00-entregas.md)).
+> Diagrama com **todos** os casos de uso do sistema e descrição detalhada de cada um. UC01, UC02, UC08 (Sprint 1/2, Gerenciamento de Usuários) e UC03, UC09–UC12 (Sprint 3, CRUD de Vaga e de Usuário) UC13–UC14 (Sprint 4, acessos) UC15 (Sprint 5, desfazer atualização de vaga) e UC04–UC06 (Sprint 6, match de vagas e inscrições, com o lembrete do RF08 registrado no log) estão implementados — os demais são especificados para orientar o desenvolvimento das próximas sprints (ver [`docs/00-entregas.md`](../00-entregas.md)).
 
 ## Diagrama de casos de uso
 
