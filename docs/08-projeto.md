@@ -10,6 +10,7 @@ src/
 │   ├── erros/           ← ErroDeValidacao, ErroDePersistencia, CredenciaisInvalidasError…
 │   └── validacao/        ← ValidadorCredenciais (login, senha)
 ├── controle/            ← business: orquestram casos de uso, chamando as entidades
+│   ├── match/            ← Strategy do Match (EstrategiaMatch e as três estratégias)
 │   ├── comandos/         ← Command da fachada (Comando, Invocador, comandos) e Memento do desfazer
 │   └── relatorios/       ← Template Method do relatório de acessos (HTML, CSV)
 ├── infra/              ← adaptadores das portas: repositórios RAM/arquivo, fábricas, log (pino)
@@ -24,7 +25,7 @@ src/
 
 ### Diagrama de classes final (C4 nível 4, código), colorido por padrão
 
-Este é o nível 4 (código) do modelo C4: ele detalha os componentes do [diagrama de componentes (C4 nível 3)](07-arquitetura/README.md#93-componentes-c4-nível-3-colorido-por-padrão). Mostra o sistema das Sprints 1 a 6 (usuários, vagas, fachada, acessos, relatórios, desfazer, inscrições e lembretes) e separa a camada **business** (entidades e controle) da camada **infra**. Cada classe tem a cor do padrão de projeto em que ela participa, conforme a legenda abaixo. Como o sistema já tem mais de 50 classes, o nível 4 está dividido em dois tipos de diagrama, para que dê para ler: uma **visão geral**, com todas as classes só pelo nome e agrupadas por camada, e **um diagrama por grupo de padrões**, com os atributos, métodos e relacionamentos de cada grupo. As exceções aparecem no último diagrama.
+Este é o nível 4 (código) do modelo C4: ele detalha os componentes do [diagrama de componentes (C4 nível 3)](07-arquitetura/README.md#93-componentes-c4-nível-3-colorido-por-padrão). Mostra o sistema das Sprints 1 a 6 (usuários, vagas, fachada, acessos, relatórios, desfazer, inscrições, lembretes e match de vagas) e separa a camada **business** (entidades e controle) da camada **infra**. Cada classe tem a cor do padrão de projeto em que ela participa, conforme a legenda abaixo. Como o sistema já tem mais de 50 classes, o nível 4 está dividido em dois tipos de diagrama, para que dê para ler: uma **visão geral**, com todas as classes só pelo nome e agrupadas por camada, e **um diagrama por grupo de padrões**, com os atributos, métodos e relacionamentos de cada grupo. As exceções aparecem no último diagrama.
 
 **Legenda das cores**
 
@@ -41,7 +42,7 @@ flowchart LR
     me["Memento<br/>(borda marrom grossa = caretaker)"]:::memento
     st["State"]:::state
     ob["Observer"]:::observer
-    sy["Strategy<br/>(previsto, tracejado)"]:::strategy
+    sy["Strategy"]:::strategy
     nn["Sem padrão"]:::neutro
 
     fm ~~~ sg ~~~ fc ~~~ rp ~~~ af ~~~ ad ~~~ tm
@@ -58,11 +59,11 @@ flowchart LR
     classDef memento fill:#d7ccc8,stroke:#4e342e,color:#000
     classDef state fill:#c8e6c9,stroke:#2e7d32,color:#000
     classDef observer fill:#ffccbc,stroke:#bf360c,color:#000
-    classDef strategy fill:#eeeeee,stroke:#616161,stroke-dasharray:6 4,color:#000
+    classDef strategy fill:#e1bee7,stroke:#8e24aa,color:#000
     classDef neutro fill:#ffffff,stroke:#9e9e9e,color:#000
 ```
 
-Quando uma classe participa de dois padrões, o preenchimento indica o principal e a borda grossa indica o segundo: `FacadeSingletonController` tem o preenchimento do Facade e a borda do Singleton, e `ComandoAtualizarVaga` tem o preenchimento do Command e a borda do Memento (caretaker). A lista completa de papéis de cada classe está na [seção 3](#3-padrões-de-projeto-utilizados). O Strategy (RF04, Match) ainda não foi implementado e aparece tracejado como **previsto**.
+Quando uma classe participa de dois padrões, o preenchimento indica o principal e a borda grossa indica o segundo: `FacadeSingletonController` tem o preenchimento do Facade e a borda do Singleton, e `ComandoAtualizarVaga` tem o preenchimento do Command e a borda do Memento (caretaker). A lista completa de papéis de cada classe está na [seção 3](#3-padrões-de-projeto-utilizados).
 
 #### Visão geral: todas as classes, por camada
 
@@ -84,7 +85,8 @@ flowchart TB
         CIns["ControladorInscricoes"]
         Inv["Invocador"]
         Fac["FacadeSingletonController"]
-        COut["Comandos da fachada (12)"]
+        CMat["ControladorMatch"]
+        COut["Comandos da fachada (14)"]
         CAtV["ComandoAtualizarVaga"]
         CmdD["«interface»<br/>ComandoDesfazivel"]
         Cmd["«interface»<br/>Comando"]
@@ -92,7 +94,10 @@ flowchart TB
         RelC["RelatorioAcessosCSV"]
         Rel["«abstract»<br/>RelatorioAcessos"]
         Lem["LembreteAcao"]
-        Est["«interface»<br/>EstrategiaMatch<br/>(previsto)"]
+        Est["«interface»<br/>EstrategiaMatch"]
+        MHab["MatchPorHabilidades"]
+        MDis["MatchPorDisponibilidade"]
+        MLoc["MatchPorLocalizacao"]
     end
     subgraph ENT["entidades (business)"]
         direction TB
@@ -140,16 +145,20 @@ flowchart TB
     CVag ==> Fac
     CAce ==> Fac
     CIns ==> Fac
+    CMat ==> Fac
     Inv ==> Fac
     Fac ~~~ COut
     Fac ~~~ CAtV
     Fac ~~~ RelH
     Fac ~~~ RelC
     Fac ~~~ Lem
-    Fac ~~~ Est
     COut -.-> Cmd
     CAtV -.-> CmdD
     CmdD --> Cmd
+    MHab -.-> Est
+    MDis -.-> Est
+    MLoc -.-> Est
+    CMat ~~~ Est
     RelH --> Rel
     RelC --> Rel
     Lem ~~~ Obs
@@ -189,7 +198,11 @@ flowchart TB
     style RelH fill:#f8bbd0,stroke:#ad1457,stroke-width:2px,color:#000
     style RelC fill:#f8bbd0,stroke:#ad1457,stroke-width:2px,color:#000
     style Lem fill:#ffccbc,stroke:#bf360c,stroke-width:2px,color:#000
-    style Est fill:#eeeeee,stroke:#616161,stroke-dasharray:6 4,color:#000
+    style CMat fill:#e1bee7,stroke:#8e24aa,stroke-width:2px,color:#000
+    style Est fill:#e1bee7,stroke:#8e24aa,stroke-width:2px,color:#000
+    style MHab fill:#e1bee7,stroke:#8e24aa,stroke-width:2px,color:#000
+    style MDis fill:#e1bee7,stroke:#8e24aa,stroke-width:2px,color:#000
+    style MLoc fill:#e1bee7,stroke:#8e24aa,stroke-width:2px,color:#000
     style Usu fill:#ffffff,stroke:#9e9e9e,stroke-width:2px,color:#000
     style Ong fill:#ffffff,stroke:#9e9e9e,stroke-width:2px,color:#000
     style Vol fill:#ffffff,stroke:#9e9e9e,stroke-width:2px,color:#000
@@ -222,7 +235,7 @@ flowchart TB
     style CFab fill:#ffe0b2,stroke:#e65100,stroke-width:2px,color:#000
 ```
 
-Duas leituras úteis: na camada `infra`, cada interface de repositório e de fábrica das `entidades` tem uma implementação em RAM e uma em arquivo (as portas implementadas pela `infra`, [ADR-0001](07-arquitetura/adr/0001-persistencia-substituivel.md)); e a `EstrategiaMatch` (cinza tracejado) é o Strategy **previsto**, que ainda não existe no código.
+Duas leituras úteis: na camada `infra`, cada interface de repositório e de fábrica das `entidades` tem uma implementação em RAM e uma em arquivo (as portas implementadas pela `infra`, [ADR-0001](07-arquitetura/adr/0001-persistencia-substituivel.md)); e o `ControladorMatch` usa as três estratégias de match (violeta), que implementam a mesma interface `EstrategiaMatch`.
 
 #### Diagramas por grupo de padrões
 
@@ -318,7 +331,7 @@ classDiagram
         +executar()
         +desfazer()
     }
-    class OutrosComandos["Comandos da fachada (12)"] {
+    class OutrosComandos["Comandos da fachada (14)"] {
         +executar()
     }
     class ControladorVagas
@@ -515,36 +528,58 @@ classDiagram
     style FacadeSingletonController fill:#f0f4c3,stroke:#6a1b9a,stroke-width:4px,color:#000
 ```
 
-##### Strategy (previsto): Match de vagas
+##### Strategy: Match de vagas
 
-Ainda **não implementado** (RF04). A `EstrategiaMatch` vai receber o perfil do `Voluntario` e as `Vaga`s e devolver as sugestões, com um critério por classe concreta (habilidades, disponibilidade e localização). Por isso aparece tracejado e cinza; quando a implementação entrar, os nomes das estratégias concretas substituem o texto «a definir».
+O `ControladorMatch` (contexto) guarda uma lista de `EstrategiaMatch` e só sugere a vaga que passa em **todas** (RN04). Cada critério é uma estratégia concreta, e trocar ou acrescentar um critério não muda o controlador. A fachada expõe `sugerirVagas` e `buscarVagas` como comandos — ver [ADR-0009](07-arquitetura/adr/0009-strategy-match.md).
 
 ```mermaid
 %%{init: {"themeVariables": {"fontSize": "16px"}}}%%
 
 classDiagram
-    direction LR
-    class EstrategiaMatch["EstrategiaMatch (previsto)"] {
-        <<interface>>
-        +sugerir(voluntario, vagas)
+    direction TB
+    class FacadeSingletonController {
+        +sugerirVagas(voluntarioId)
+        +buscarVagas(filtros)
     }
-    class EstrategiasConcretas["Estratégias concretas (a definir)"]
+    class ControladorMatch {
+        -estrategias: EstrategiaMatch[]
+        +sugerirVagas(voluntarioId) Vaga[]
+        +buscarVagas(filtros) Vaga[]
+    }
+    class EstrategiaMatch {
+        <<interface>>
+        +criterio: CriterioMatch
+        +compativel(voluntario, vaga) boolean
+    }
+    class MatchPorHabilidades
+    class MatchPorDisponibilidade
+    class MatchPorLocalizacao
     class Voluntario {
         +habilidades: string[]
         +disponibilidade: string
         +localizacao: string
     }
     class Vaga {
+        +data: string
         +local: string
         +habilidadesExigidas: string[]
     }
-    EstrategiaMatch <|.. EstrategiasConcretas
+    FacadeSingletonController ..> ControladorMatch : comandos de sugerir e buscar
+    ControladorMatch o-- EstrategiaMatch : todas devem aprovar a vaga
+    EstrategiaMatch <|.. MatchPorHabilidades
+    EstrategiaMatch <|.. MatchPorDisponibilidade
+    EstrategiaMatch <|.. MatchPorLocalizacao
     EstrategiaMatch ..> Voluntario : perfil
     EstrategiaMatch ..> Vaga : compatibilidade
-    note for EstrategiasConcretas "Um critério por classe:<br/>habilidades, disponibilidade e localização."
+    note for ControladorMatch "Contexto"
+    note for MatchPorDisponibilidade "Compara o dia da semana da vaga<br/>com os dias que o voluntário citou."
 
-    style EstrategiaMatch fill:#eeeeee,stroke:#616161,stroke-dasharray:6 4,color:#000
-    style EstrategiasConcretas fill:#eeeeee,stroke:#616161,stroke-dasharray:6 4,color:#000
+    style FacadeSingletonController fill:#f0f4c3,stroke:#6a1b9a,stroke-width:4px,color:#000
+    style ControladorMatch fill:#e1bee7,stroke:#8e24aa,color:#000
+    style EstrategiaMatch fill:#e1bee7,stroke:#8e24aa,color:#000
+    style MatchPorHabilidades fill:#e1bee7,stroke:#8e24aa,color:#000
+    style MatchPorDisponibilidade fill:#e1bee7,stroke:#8e24aa,color:#000
+    style MatchPorLocalizacao fill:#e1bee7,stroke:#8e24aa,color:#000
     style Voluntario fill:#ffffff,stroke:#9e9e9e,color:#000
     style Vaga fill:#d7ccc8,stroke:#4e342e,color:#000
 ```
@@ -595,23 +630,23 @@ classDiagram
     ControladorInscricoes ..> EntidadeNaoEncontradaError : lança
 ```
 
-`FacadeSingletonController` concentra o acesso aos cinco controladores atrás de uma única instância compartilhada — ver [ADR-0002](07-arquitetura/adr/0002-facade-singleton-controller.md). Na Sprint 5, as operações que alteram estado passam por comandos executados pelo `Invocador` — ver [ADR-0005](07-arquitetura/adr/0005-facade-baseada-em-command.md) — e a atualização de vaga guarda um `VagaMemento` para ser desfeita — ver [ADR-0006](07-arquitetura/adr/0006-memento-desfazer-atualizacao-de-vaga.md). Na Sprint 6, o status de cada inscrição é um objeto de estado — ver [ADR-0007](07-arquitetura/adr/0007-state-inscricao.md) — e a aprovação avisa os observadores, como o `LembreteAcao`, que gera o lembrete do RF08 no log — ver [ADR-0008](07-arquitetura/adr/0008-observer-lembretes.md). As consultas da fachada chamam o controlador direto e, para não poluir, não aparecem nos diagramas. A leitura e gravação dos arquivos binários fica em `infra/arquivoBinario.ts`, compartilhado pelos quatro repositórios em arquivo. O log vai para `ponte.log` pelo `AdaptadorRegistradorPino` — ver [ADR-0004](07-arquitetura/adr/0004-adapter-log.md).
+`FacadeSingletonController` concentra o acesso aos seis controladores atrás de uma única instância compartilhada — ver [ADR-0002](07-arquitetura/adr/0002-facade-singleton-controller.md). Na Sprint 5, as operações que alteram estado passam por comandos executados pelo `Invocador` — ver [ADR-0005](07-arquitetura/adr/0005-facade-baseada-em-command.md) — e a atualização de vaga guarda um `VagaMemento` para ser desfeita — ver [ADR-0006](07-arquitetura/adr/0006-memento-desfazer-atualizacao-de-vaga.md). Na Sprint 6, o status de cada inscrição é um objeto de estado — ver [ADR-0007](07-arquitetura/adr/0007-state-inscricao.md) — e a aprovação avisa os observadores, como o `LembreteAcao`, que gera o lembrete do RF08 no log — ver [ADR-0008](07-arquitetura/adr/0008-observer-lembretes.md). O Match sugere as vagas que passam em todas as estratégias de compatibilidade — ver [ADR-0009](07-arquitetura/adr/0009-strategy-match.md). As consultas da fachada chamam o controlador direto e, para não poluir, não aparecem nos diagramas. A leitura e gravação dos arquivos binários fica em `infra/arquivoBinario.ts`, compartilhado pelos quatro repositórios em arquivo. O log vai para `ponte.log` pelo `AdaptadorRegistradorPino` — ver [ADR-0004](07-arquitetura/adr/0004-adapter-log.md).
 
 ## 3. Padrões de projeto utilizados
 
-Uma linha por padrão: nome, lista de classes (com o papel de cada uma) e objetivo de uso. Os 12 padrões são os 9 das Sprints 2 a 5 e os 3 novos do projeto final (State, Strategy e Observer). A coluna **Cor** é a do [diagrama de classes final](#diagrama-de-classes-final-c4-nível-4-código-colorido-por-padrão). Cada padrão relevante também tem um ADR.
+Uma linha por padrão: nome, lista de classes (com o papel de cada uma) e objetivo de uso. Os 12 padrões são os 9 das Sprints 2 a 5 e os 3 novos do projeto final (State, Observer e Strategy). A coluna **Cor** é a do [diagrama de classes final](#diagrama-de-classes-final-c4-nível-4-código-colorido-por-padrão). Cada padrão relevante também tem um ADR.
 
 | Padrão | Cor | Sprint | Classes participantes (papel no padrão) | Objetivo de uso (problema que resolve no projeto) | ADR |
 |---|---|---|---|---|---|
 | Factory Method | laranja | S2 | `criarRepositorioUsuarios` / `criarRepositorioVagas` (fábricas) → implementações em RAM ou arquivo de cada porta. Na S4, `criarFabricaRepositorios(tipo)` passou a escolher a fábrica concreta | Escolher a implementação de persistência sem acoplar os controladores a uma classe concreta | [ADR-0001](07-arquitetura/adr/0001-persistencia-substituivel.md) |
 | Singleton | borda roxa | S3 | `FacadeSingletonController` (`inicializar(tipo)`, `obterInstancia()`, `reiniciar()`) | Garantir uma única instância compartilhada dos controladores, evitando recriar os repositórios em cada ponto de uso | [ADR-0002](07-arquitetura/adr/0002-facade-singleton-controller.md) |
-| Facade | verde-limão | S3 | `FacadeSingletonController` unificando `ControladorCadastro`, `ControladorListagem`, `ControladorVagas`, `ControladorAcessos` e `ControladorInscricoes` | Expor uma única API simples para a fronteira, com `contarEntidadesCadastradas()` agregando usuários e vagas | [ADR-0002](07-arquitetura/adr/0002-facade-singleton-controller.md) |
+| Facade | verde-limão | S3 | `FacadeSingletonController` unificando `ControladorCadastro`, `ControladorListagem`, `ControladorVagas`, `ControladorAcessos`, `ControladorInscricoes` e `ControladorMatch` | Expor uma única API simples para a fronteira, com `contarEntidadesCadastradas()` agregando usuários e vagas | [ADR-0002](07-arquitetura/adr/0002-facade-singleton-controller.md) |
 | Repository | azul | S4 | Portas `RepositorioUsuarios`, `RepositorioVagas`, `RepositorioAcessos`, `RepositorioInscricoes` (em `entidades`); implementações `*RAM` e `*Arquivo` (em `infra`) | Os controladores tratam cada entidade como uma coleção, sem saber se ela está em memória ou em arquivo | [ADR-0003](07-arquitetura/adr/0003-repository-abstract-factory.md) |
 | Abstract Factory | verde-água | S4 | `FabricaRepositorios` (fábrica abstrata); `FabricaRepositoriosRAM` e `FabricaRepositoriosArquivo` (fábricas concretas); os repositórios (produtos) | Criar a família inteira de repositórios de um mesmo mecanismo, impedindo misturar RAM e arquivo na mesma execução | [ADR-0003](07-arquitetura/adr/0003-repository-abstract-factory.md) |
 | Adapter | amarelo | S4 | `Registrador` (alvo); `AdaptadorRegistradorPino` (adaptador); `pino.Logger` (adaptado); `ControladorAcessos` (cliente) | Usar a biblioteca de log pino sem acoplar o negócio à interface dela | [ADR-0004](07-arquitetura/adr/0004-adapter-log.md) |
 | Template Method | rosa | S4 | `RelatorioAcessos.gerar()` (método template) e `calcularEstatisticas` (passo fixo); `RelatorioAcessosHTML` e `RelatorioAcessosCSV` implementam `cabecalho`, `linha` e `rodape` | Gerar o relatório de acessos em mais de um formato sem duplicar o cálculo das estatísticas | — (decisão local, registrada no design do change `relatorio-de-acessos`) |
-| Command | lilás | S5 | `Comando` / `ComandoDesfazivel` (interfaces); os treze comandos de `ComandosFachada.ts` (comandos concretos); `Invocador` (invoker); os controladores (receptores); `FacadeSingletonController` (cliente) | Tratar cada operação da fachada como objeto, para poder guardar a última atualização e desfazê-la sem a fachada conhecer o como | [ADR-0005](07-arquitetura/adr/0005-facade-baseada-em-command.md) |
+| Command | lilás | S5 | `Comando` / `ComandoDesfazivel` (interfaces); os quinze comandos de `ComandosFachada.ts` (comandos concretos); `Invocador` (invoker); os controladores (receptores); `FacadeSingletonController` (cliente) | Tratar cada operação da fachada como objeto, para poder guardar a última atualização e desfazê-la sem a fachada conhecer o como | [ADR-0005](07-arquitetura/adr/0005-facade-baseada-em-command.md) |
 | Memento | marrom | S5 | `Vaga` (originator, `criarMemento`/`restaurar`); `VagaMemento` (memento imutável); `ComandoAtualizarVaga` e `Invocador` (caretaker) | Desfazer a última atualização de vaga devolvendo todos os campos editáveis ao estado anterior | [ADR-0006](07-arquitetura/adr/0006-memento-desfazer-atualizacao-de-vaga.md) |
 | State | verde | S6 | `Inscricao` (contexto); `EstadoInscricao` (estado abstrato); `InscricaoPendente`, `InscricaoAprovada`, `InscricaoRecusada` (estados concretos) | Cada status da inscrição decide quais transições aceita (aprovar, recusar), sem `if` de status espalhado pelo controlador | [ADR-0007](07-arquitetura/adr/0007-state-inscricao.md) |
 | Observer | salmão | S6 | `ControladorInscricoes` (sujeito: `adicionarObservador`, notifica em `aprovarInscricao()`); `ObservadorInscricao` (observador, porta em `entidades`); `LembreteAcao` (observador concreto, usa a porta `Registrador`); `FacadeSingletonController` (registra o observador na inicialização) | Gerar o lembrete do RF08 quando uma inscrição é aprovada (RN08) sem o caso de uso conhecer o canal de notificação: hoje o lembrete vai para o log, e um e-mail no futuro é só outro observador | [ADR-0008](07-arquitetura/adr/0008-observer-lembretes.md) |
-| Strategy *(previsto)* | cinza tracejado | S6 | *Previsto, ainda não implementado:* `EstrategiaMatch` (estratégia) e as estratégias concretas de compatibilidade do Match, a definir na implementação do RF04 | Trocar o critério de sugestão de vagas do Match (habilidades, disponibilidade, localização) sem alterar quem pede as sugestões (RF04, RN04) | — (a registrar junto com a implementação) |
+| Strategy | violeta | S6 | `EstrategiaMatch` (estratégia, interface); `MatchPorHabilidades`, `MatchPorDisponibilidade` e `MatchPorLocalizacao` (estratégias concretas); `ControladorMatch` (contexto: guarda as estratégias e só sugere a vaga que todas aprovam); `FacadeSingletonController` (expõe `sugerirVagas` e `buscarVagas`) | Trocar ou acrescentar um critério de compatibilidade do Match (habilidades, disponibilidade, localização) sem alterar quem pede as sugestões (RF04, RN04) | [ADR-0009](07-arquitetura/adr/0009-strategy-match.md) |

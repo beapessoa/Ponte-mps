@@ -11,6 +11,7 @@ import { ControladorAcessos, FormatoRelatorio } from './ControladorAcessos.js';
 import { ControladorCadastro } from './ControladorCadastro.js';
 import { ControladorInscricoes } from './ControladorInscricoes.js';
 import { ControladorListagem } from './ControladorListagem.js';
+import { ControladorMatch, FiltrosBusca } from './ControladorMatch.js';
 import { ControladorVagas } from './ControladorVagas.js';
 import { Invocador } from './comandos/Comando.js';
 import { LembreteAcao } from './observadores/LembreteAcao.js';
@@ -19,6 +20,7 @@ import {
   ComandoAtualizarONG,
   ComandoAtualizarVaga,
   ComandoAtualizarVoluntario,
+  ComandoBuscarVagas,
   ComandoCadastrarONG,
   ComandoCadastrarVoluntario,
   ComandoEntrar,
@@ -28,12 +30,13 @@ import {
   ComandoRecusarInscricao,
   ComandoRemoverUsuario,
   ComandoRemoverVaga,
+  ComandoSugerirVagas,
 } from './comandos/ComandosFachada.js';
 
 /**
  * Fachada única (Facade) para os Controllers do sistema, acessível por uma
  * única instância compartilhada (Singleton). Unifica cadastro/listagem de
- * usuários, o CRUD de vagas, as inscrições e os acessos atrás de uma única API. As operações
+ * usuários, o CRUD de vagas, as inscrições, o match de vagas e os acessos atrás de uma única API. As operações
  * que alteram estado ou autenticam viram Comandos (Command) executados por um
  * `Invocador`, que também desfaz a última atualização de vaga (Memento).
  */
@@ -45,6 +48,7 @@ export class FacadeSingletonController {
   private readonly controladorVagas: ControladorVagas;
   private readonly controladorAcessos: ControladorAcessos;
   private readonly controladorInscricoes: ControladorInscricoes;
+  private readonly controladorMatch: ControladorMatch;
   private readonly invocador = new Invocador();
 
   private constructor(
@@ -60,6 +64,7 @@ export class FacadeSingletonController {
     this.controladorVagas = new ControladorVagas(repositorioVagas, repositorioUsuarios, repositorioInscricoes);
     this.controladorAcessos = new ControladorAcessos(repositorioUsuarios, repositorioAcessos, registrador);
     this.controladorInscricoes = new ControladorInscricoes(repositorioInscricoes, repositorioVagas, repositorioUsuarios);
+    this.controladorMatch = new ControladorMatch(repositorioVagas, repositorioUsuarios);
     this.controladorInscricoes.adicionarObservador(new LembreteAcao(registrador));
   }
 
@@ -196,6 +201,16 @@ export class FacadeSingletonController {
 
   recusarInscricao(id: number): Inscricao {
     return this.invocador.executar(new ComandoRecusarInscricao(this.controladorInscricoes, id));
+  }
+
+  /** Match (Strategy): vagas compatíveis com habilidades, disponibilidade e localização do voluntário. */
+  sugerirVagas(voluntarioId: number): Vaga[] {
+    return this.invocador.executar(new ComandoSugerirVagas(this.controladorMatch, voluntarioId));
+  }
+
+  /** Busca manual de vagas por data, local e habilidade; filtro omitido não restringe. */
+  buscarVagas(filtros: FiltrosBusca): Vaga[] {
+    return this.invocador.executar(new ComandoBuscarVagas(this.controladorMatch, filtros));
   }
 
   entrar(login: string, senha: string): Omit<Usuario, 'senha'> {

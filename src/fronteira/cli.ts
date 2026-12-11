@@ -19,6 +19,7 @@ const MENU = `
 [12] Desfazer última atualização de vaga
 [13] Inscrever voluntário   [15] Aprovar inscrição
 [14] Listar inscrições      [16] Recusar inscrição
+[17] Sugerir vagas (match)  [18] Buscar vagas por filtros
 [0] Sair`;
 
 const terminal = createInterface({ input: stdin });
@@ -138,6 +139,24 @@ async function executar(opcao: string, fachada: FacadeSingletonController): Prom
       fachada.recusarInscricao(await perguntarNumero('Id da inscrição'));
       console.log('Inscrição recusada.');
       return;
+    case '17': {
+      const vagas = fachada.sugerirVagas(await perguntarNumero('Id do voluntário'));
+      if (vagas.length === 0) {
+        console.log('Nenhuma vaga compatível com o seu perfil. Tente ampliar a busca com a opção 18.');
+        return;
+      }
+      console.table(vagas.map(({ id, data, local, habilidadesExigidas }) => ({ id, data, local, habilidadesExigidas })));
+      return;
+    }
+    case '18': {
+      const vagas = fachada.buscarVagas({
+        data: await perguntar('Data (AAAA-MM-DD, vazio para ignorar)'),
+        local: await perguntar('Local (vazio para ignorar)'),
+        habilidade: await perguntar('Habilidade (vazio para ignorar)'),
+      });
+      console.table(vagas.map(({ id, data, local, habilidadesExigidas }) => ({ id, data, local, habilidadesExigidas })));
+      return;
+    }
     default:
       console.log('Opção inválida.');
   }
